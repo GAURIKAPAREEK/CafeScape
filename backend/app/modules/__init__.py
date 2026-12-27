@@ -1,0 +1,1 @@
+"""CafeScape AI intelligence modules."""

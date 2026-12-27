@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  /* Brand & surface palette — CafeScape Design System */
+  --color-deep-espresso: #3b2314;
+  --color-espresso-hover: #5d402f;
+  --color-warm-cream: #f5ede2;
+  --color-muted-sage: #6e8268;
+  --color-sage-tint: #e4ede1;
+  --color-sage-deep: #394c35;
+  --color-beige: #eae0d2;
+  --color-ivory: #faf6f0;
+  --color-charcoal: #26221f;
+
+  /* Semantic tokens */
+  --color-success: #2e6b3e;
+  --color-warning: #9a5b06;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Neutrals & outlines */
+  --color-surface-card: #ffffff;
+  --color-surface-subtle: #f5ede2;
+  --color-surface-muted: #eae0d2;
+  --color-surface-high: #e2d6c7;
+  --color-text-muted: #50443f;
+  --color-outline-base: #82746e;
+  --color-outline-soft: #d4c3bb;
+
+  /* Typography */
+  --font-headline: "Bodoni Moda", Georgia, serif;
+  --font-body: "Raleway", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Elevation shadows */
+  --shadow-card: 0 8px 24px -4px rgba(59, 35, 20, 0.06);
+  --shadow-elevated: 0 20px 40px -8px rgba(59, 35, 20, 0.14);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-family: var(--font-body);
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-deep-espresso);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-deep-espresso);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
