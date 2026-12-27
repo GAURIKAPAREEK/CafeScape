@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CafeScape Admin — Review Moderation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-espresso': '#3B2314',
+        'warm-cream': '#F5EDE2',
+        'muted-sage': '#6E8268',
+        'sage-tint': '#E4EDE1',
+        'sage-deep': '#394C35',
+        'beige': '#EAE0D2',
+        'ivory': '#FAF6F0',
+        'charcoal': '#26221F',
+        'success': '#2E6B3E',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B06',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'light-primary': '#3B2314',
+        'light-on-primary': '#FAF6F0',
+        'light-primary-container': '#5D402F',
+        'light-on-primary-container': '#FFEDE5',
+        'light-secondary': '#755940',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EDE2',
+        'light-on-secondary-container': '#3B2314',
+        'light-tertiary': '#394C35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E4EDE1',
+        'light-on-tertiary-container': '#20361D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF6F0',
+        'light-on-background': '#26221F',
+        'light-surface': '#FAF6F0',
+        'light-surface-dim': '#EAE0D2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5EDE2',
+        'light-surface-container': '#EAE0D2',
+        'light-surface-container-high': '#E2D6C7',
+        'light-surface-container-highest': '#D9CBB9',
+        'light-on-surface': '#26221F',
+        'light-surface-variant': '#F0DFD7',
+        'light-on-surface-variant': '#50443F',
+        'light-outline': '#82746E',
+        'light-outline-variant': '#D4C3BB',
+        'light-inverse-surface': '#26221F',
+        'light-inverse-on-surface': '#FAF6F0',
+        'light-inverse-primary': '#E7BEA8',
+        'dark-primary': '#E7BEA8',
+        'dark-on-primary': '#3B2314',
+        'dark-primary-container': '#5D402F',
+        'dark-on-primary-container': '#FFEDE5',
+        'dark-secondary': '#E5BFA1',
+        'dark-on-secondary': '#432B16',
+        'dark-secondary-container': '#5C412A',
+        'dark-on-secondary-container': '#F5EDE2',
+        'dark-tertiary': '#B3CEAC',
+        'dark-on-tertiary': '#20361D',
+        'dark-tertiary-container': '#364C32',
+        'dark-on-tertiary-container': '#E4EDE1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#18120D',
+        'dark-on-background': '#EDE0D8',
+        'dark-surface': '#18120D',
+        'dark-surface-dim': '#120D09',
+        'dark-surface-bright': '#3F3832',
+        'dark-surface-container-lowest': '#120D09',
+        'dark-surface-container-low': '#201A15',
+        'dark-surface-container': '#241E19',
+        'dark-surface-container-high': '#2F2923',
+        'dark-surface-container-highest': '#3A332E',
+        'dark-on-surface': '#EDE0D8',
+        'dark-surface-variant': '#50443F',
+        'dark-on-surface-variant': '#D4C3BB',
+        'dark-outline': '#9C8E87',
+        'dark-outline-variant': '#50443F',
+        'dark-inverse-surface': '#EDE0D8',
+        'dark-inverse-on-surface': '#26221F',
+        'dark-inverse-primary': '#3B2314',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bodoni Moda"', 'sans-serif'],
+        'headline': ['"Bodoni Moda"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal font-body">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-ivory" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Super-Admin Sidebar -->
+    <aside data-component-id="sidebar-default" data-component-type="sidebar" data-component-variant="default" aria-label="Super-admin navigation" class="hidden lg:flex w-64 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant p-lg flex-col justify-between gap-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between px-sm">
+          <a href="../home/Homepage.html" class="flex items-center gap-sm">
+            <span class="w-8 h-8 rounded-full bg-deep-espresso text-ivory inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">admin_panel_settings</span></span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">CafeScape</span>
+          </a>
+          <span data-design-text-token="label-sm" class="text-label-sm px-sm py-xs rounded-full bg-deep-espresso text-ivory">Admin</span>
+        </div>
+
+        <div class="px-sm py-xs rounded-lg bg-sage-tint border border-light-outline-variant flex items-center gap-xs">
+          <span class="material-symbols-outlined text-[16px] text-sage-deep" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="label-sm" class="text-label-sm text-sage-deep">Authorized Admin · 2FA</span>
+        </div>
+
+        <nav class="flex flex-col gap-xs" aria-label="Admin sections">
+          <a href="../admin-overview/AdminOverview.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span data-design-text-token="label-md" class="text-label-md">Overview</span></a>
+          <a href="../admin-verification/AdminVerification.html" class="flex items-center justify-between px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="flex items-center gap-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span><span data-design-text-token="label-md" class="text-label-md">Verification Queue</span></span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-warm-cream text-deep-espresso px-sm rounded-full tabular-nums">6</span></a>
+          <a href="../admin-approved-cafes/AdminApprovedCafes.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span><span data-design-text-token="label-md" class="text-label-md">Approved Cafés</span></a>
+          <a href="../admin-rejected-cafes/AdminRejectedCafes.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">cancel</span><span data-design-text-token="label-md" class="text-label-md">Rejected Listings</span></a>
+          <a href="../admin-users/AdminUsers.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span><span data-design-text-token="label-md" class="text-label-md">User Management</span></a>
+          <a href="../admin-owners/AdminOwners.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span><span data-design-text-token="label-md" class="text-label-md">Owner Management</span></a>
+          <a href="../admin-reviews/AdminReviews.html" aria-current="page" class="flex items-center justify-between px-md py-xs rounded-md bg-deep-espresso text-ivory transition-colors"><span class="flex items-center gap-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">rate_review</span><span data-design-text-token="label-md" class="text-label-md">Review Moderation</span></span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-ivory/20 text-ivory px-sm rounded-full tabular-nums">3</span></a>
+          <a href="../admin-reports/AdminReports.html" class="flex items-center justify-between px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="flex items-center gap-md"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">flag</span><span data-design-text-token="label-md" class="text-label-md">Report Management</span></span><span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-warm-cream text-error px-sm rounded-full tabular-nums">5</span></a>
+          <a href="../admin-offers/AdminOffers.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_offer</span><span data-design-text-token="label-md" class="text-label-md">Offers Moderation</span></a>
+          <a href="../admin-categories/AdminCategories.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span><span data-design-text-token="label-md" class="text-label-md">Café Categories</span></a>
+          <a href="../admin-localities/AdminLocalities.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_city</span><span data-design-text-token="label-md" class="text-label-md">Jaipur Localities</span></a>
+          <a href="../admin-analytics/AdminAnalytics.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span><span data-design-text-token="label-md" class="text-label-md">Platform Analytics</span></a>
+          <a href="../admin-settings/AdminSettings.html" class="flex items-center gap-md px-md py-xs rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield_person</span><span data-design-text-token="label-md" class="text-label-md">Admin Settings &amp; Audit</span></a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-light-outline-variant flex items-center gap-md px-sm">
+        <div class="w-9 h-9 rounded-full bg-deep-espresso text-ivory inline-flex items-center justify-center font-headline text-title-md">VJ</div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Vikramaditya Joshi</span>
+          <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Lead Admin · Jaipur</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="admin-mobile-drawer" hidden class="fixed inset-0 z-50 lg:hidden bg-charcoal/40 flex">
+      <div class="w-72 max-w-full bg-light-surface-container-lowest min-h-[1024px] p-lg flex flex-col gap-lg border-r border-light-outline-variant overflow-y-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">CafeScape Admin</span>
+          <button type="button" id="close-drawer-btn" aria-label="Close navigation menu" class="w-9 h-9 rounded-full bg-warm-cream text-deep-espresso inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+        </div>
+        <nav class="flex flex-col gap-xs">
+          <a href="../admin-overview/AdminOverview.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Overview</a>
+          <a href="../admin-verification/AdminVerification.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Verification Queue</a>
+          <a href="../admin-approved-cafes/AdminApprovedCafes.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Approved Cafés</a>
+          <a href="../admin-rejected-cafes/AdminRejectedCafes.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Rejected Listings</a>
+          <a href="../admin-users/AdminUsers.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">User Management</a>
+          <a href="../admin-owners/AdminOwners.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Owner Management</a>
+          <a href="../admin-reviews/AdminReviews.html" aria-current="page" class="px-md py-xs rounded-md bg-deep-espresso text-ivory text-label-md">Review Moderation</a>
+          <a href="../admin-reports/AdminReports.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Report Management</a>
+          <a href="../admin-offers/AdminOffers.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Offers Moderation</a>
+          <a href="../admin-categories/AdminCategories.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Café Categories</a>
+          <a href="../admin-localities/AdminLocalities.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Jaipur Localities</a>
+          <a href="../admin-analytics/AdminAnalytics.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Platform Analytics</a>
+          <a href="../admin-settings/AdminSettings.html" class="px-md py-xs rounded-md text-light-on-surface-variant text-label-md">Admin Settings &amp; Audit</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur border-b border-light-outline-variant px-lg lg:px-2xl py-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden w-10 h-10 shrink-0 rounded-md bg-warm-cream text-deep-espresso inline-flex items-center justify-center border border-light-outline-variant"><span class="material-symbols-outlined text-[20px]">menu</span></button>
+          <div class="min-w-0">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-espresso">Review Moderation</h1>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Inspect flagged customer reviews and enforce CafeScape community guidelines.</p>
+          </div>
+        </div>
+        <span data-design-text-token="label-sm" class="text-label-sm px-md py-xs rounded-full bg-sage-tint text-sage-deep border border-light-outline-variant">Sample Data · Demo</span>
+      </header>
+
+      <main class="flex-1 p-lg lg:p-2xl flex flex-col gap-xl max-w-6xl w-full mx-auto">
+
+        <!-- Search & Filter -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-lg flex flex-col md:flex-row md:items-center justify-between gap-md">
+          <div class="relative flex-1 max-w-md">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-md top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input id="review-search" type="search" aria-label="Search flagged reviews" placeholder="Search café, reviewer or keyword..." class="w-full rounded-md border border-light-outline-variant bg-ivory pl-3xl pr-md py-sm text-body-md text-charcoal focus:border-deep-espresso focus:ring-deep-espresso">
+          </div>
+          <select id="review-status-filter" aria-label="Filter by moderation status" class="rounded-md border border-light-outline-variant bg-ivory px-md py-sm text-body-sm text-charcoal">
+            <option value="all">All Moderation States</option>
+            <option value="Pending">Pending Review (3)</option>
+            <option value="Kept">Approved / Kept</option>
+            <option value="Removed">Removed</option>
+          </select>
+        </section>
+
+        <!-- Moderation Queue Table -->
+        <section data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden shadow-[0_8px_24px_-4px_rgba(59,35,20,0.05)]">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-warm-cream border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Café &amp; Reviewer</span></th>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Excerpt &amp; Flag Reason</span></th>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Status</span></th>
+                  <th scope="col" class="px-lg py-md text-right"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Moderation</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="rev-row hover:bg-warm-cream/40" data-q="town coffee house devansh gupta promo link spam" data-status="Pending">
+                  <td class="px-lg py-md">
+                    <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Town Coffee House</p>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">By Devansh Gupta · 1★ · 24 Dec</p>
+                  </td>
+                  <td class="px-lg py-md">
+                    <p data-design-text-token="body-md" class="text-body-md text-charcoal">&#34;Skip this place and visit our coworking promo at...&#34;</p>
+                    <span data-design-text-token="label-sm" class="text-label-sm text-warning">Flag: Commercial spam / external promo</span>
+                  </td>
+                  <td class="px-lg py-md"><span class="rev-pill text-label-sm px-md py-xs rounded-full bg-warm-cream text-warning">Pending</span></td>
+                  <td class="px-lg py-md text-right">
+                    <div class="inline-flex items-center gap-md">
+                      <button type="button" class="rev-act-btn text-label-md text-sage-deep underline" data-decision="Keep" data-cafe="Town Coffee House">Keep</button>
+                      <button type="button" class="rev-act-btn text-label-md text-error underline" data-decision="Remove" data-cafe="Town Coffee House">Remove</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="rev-row hover:bg-warm-cream/40" data-q="stepout cafe ritika mehta profane language" data-status="Pending">
+                  <td class="px-lg py-md">
+                    <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Stepout Cafe</p>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">By Ritika Mehta · 2★ · 23 Dec</p>
+                  </td>
+                  <td class="px-lg py-md">
+                    <p data-design-text-token="body-md" class="text-body-md text-charcoal">&#34;Slow weekend service near the rooftop terrace...&#34;</p>
+                    <span data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-variant">Flag: Owner disputed visit date</span>
+                  </td>
+                  <td class="px-lg py-md"><span class="rev-pill text-label-sm px-md py-xs rounded-full bg-warm-cream text-warning">Pending</span></td>
+                  <td class="px-lg py-md text-right">
+                    <div class="inline-flex items-center gap-md">
+                      <button type="button" class="rev-act-btn text-label-md text-sage-deep underline" data-decision="Keep" data-cafe="Stepout Cafe">Keep</button>
+                      <button type="button" class="rev-act-btn text-label-md text-error underline" data-decision="Remove" data-cafe="Stepout Cafe">Remove</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="rev-row hover:bg-warm-cream/40" data-q="half light coffee roasters aarav jain duplicate" data-status="Pending">
+                  <td class="px-lg py-md">
+                    <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Half Light Coffee Roasters</p>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">By Aarav Jain · 5★ · 22 Dec</p>
+                  </td>
+                  <td class="px-lg py-md">
+                    <p data-design-text-token="body-md" class="text-body-md text-charcoal">&#34;Best pour-over in C-Scheme, posted twice by mistake.&#34;</p>
+                    <span data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-variant">Flag: Duplicate submission</span>
+                  </td>
+                  <td class="px-lg py-md"><span class="rev-pill text-label-sm px-md py-xs rounded-full bg-warm-cream text-warning">Pending</span></td>
+                  <td class="px-lg py-md text-right">
+                    <div class="inline-flex items-center gap-md">
+                      <button type="button" class="rev-act-btn text-label-md text-sage-deep underline" data-decision="Keep" data-cafe="Half Light Coffee Roasters">Keep</button>
+                      <button type="button" class="rev-act-btn text-label-md text-error underline" data-decision="Remove" data-cafe="Half Light Coffee Roasters">Remove</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="px-lg py-md border-t border-light-outline-variant bg-warm-cream/40 flex flex-wrap items-center justify-between gap-md">
+            <span id="rev-count-label" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Showing 3 flagged reviews · Page 1 of 1</span>
+            <div class="inline-flex items-center gap-xs">
+              <button type="button" class="px-md py-xs rounded-md border border-light-outline-variant bg-ivory text-label-sm text-light-on-surface-variant" disabled>Prev</button>
+              <button type="button" class="px-md py-xs rounded-md bg-deep-espresso text-ivory text-label-sm">1</button>
+              <button type="button" class="px-md py-xs rounded-md border border-light-outline-variant bg-ivory text-label-sm text-light-on-surface-variant" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+
+      
+      <!-- React/TypeScript State Templates (hidden by default; toggle via viewState === "loading" | "empty" | "error") -->
+      <section data-ui-states class="flex flex-col gap-md" aria-label="View state templates">
+        <div data-ui-state="loading" hidden role="status" aria-live="polite" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md animate-pulse">
+          <div class="h-5 w-48 bg-warm-cream rounded"></div>
+          <div class="h-4 w-full bg-warm-cream rounded"></div>
+          <div class="h-4 w-3/4 bg-warm-cream rounded"></div>
+        </div>
+        <div data-ui-state="empty" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-2xl text-center flex flex-col items-center gap-sm">
+          <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">inbox</span>
+          <p data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Nothing to show yet</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Adjust your filters or check back shortly.</p>
+        </div>
+        <div data-ui-state="error" hidden role="alert" class="bg-light-surface-container-lowest border border-error/40 rounded-lg p-xl flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[22px] text-error" aria-hidden="true">error_outline</span>
+            <div>
+              <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Unable to load this section</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Please check your connection and try again.</p>
+            </div>
+          </div>
+          <button type="button" data-retry-btn class="px-lg py-sm rounded-md bg-deep-espresso text-ivory text-label-lg">Retry</button>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog -->
+  <div id="rev-confirm-modal" hidden class="fixed inset-0 z-50 bg-charcoal/50 flex items-center justify-center p-lg">
+    <div role="dialog" aria-modal="true" aria-labelledby="rev-confirm-title" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl max-w-md w-full p-2xl flex flex-col gap-lg shadow-xl">
+      <h2 id="rev-confirm-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-espresso">Confirm Review Decision</h2>
+      <p id="rev-confirm-desc" data-design-text-token="body-md" class="text-body-md text-charcoal"></p>
+      <div class="flex justify-end gap-md">
+        <button type="button" id="cancel-rev-btn" class="px-lg py-sm rounded-md border border-light-outline-variant text-label-lg text-charcoal">Cancel</button>
+        <button type="button" id="apply-rev-btn" class="px-lg py-sm rounded-md bg-deep-espresso text-ivory text-label-lg">Confirm &amp; Log</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const drawer = document.getElementById('admin-mobile-drawer');
+    document.getElementById('open-drawer-btn').addEventListener('click', () => { drawer.hidden = false; });
+    document.getElementById('close-drawer-btn').addEventListener('click', () => { drawer.hidden = true; });
+
+    const qInput = document.getElementById('review-search');
+    const stSelect = document.getElementById('review-status-filter');
+    const revRows = Array.from(document.querySelectorAll('.rev-row'));
+    function filterReviews() {
+      const q = qInput.value.trim().toLowerCase();
+      const s = stSelect.value;
+      let count = 0;
+      revRows.forEach(r => {
+        const ok = (!q || r.dataset.q.includes(q)) && (s === 'all' || r.dataset.status === s);
+        r.hidden = !ok;
+        if (ok) count++;
+      });
+      document.getElementById('rev-count-label').textContent = `Showing ${count} flagged reviews · Page 1 of 1`;
+    }
+    qInput.addEventListener('input', filterReviews);
+    stSelect.addEventListener('change', filterReviews);
+
+    const modal = document.getElementById('rev-confirm-modal');
+    let activeBtn = null;
+    document.querySelectorAll('.rev-act-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeBtn = btn;
+        document.getElementById('rev-confirm-title').textContent = `${btn.dataset.decision} review on ${btn.dataset.cafe}?`;
+        document.getElementById('rev-confirm-desc').textContent = `This moderation decision will update the public listing and record an entry in the Super-Admin audit trail.`;
+        modal.hidden = false;
+      });
+    });
+    document.getElementById('cancel-rev-btn').addEventListener('click', () => { modal.hidden = true; });
+    document.getElementById('apply-rev-btn').addEventListener('click', () => {
+      if (activeBtn) {
+        const row = activeBtn.closest('tr');
+        const pill = row.querySelector('.rev-pill');
+        const keep = activeBtn.dataset.decision === 'Keep';
+        row.dataset.status = keep ? 'Kept' : 'Removed';
+        pill.textContent = row.dataset.status;
+        pill.className = keep
+          ? 'rev-pill text-label-sm px-md py-xs rounded-full bg-sage-tint text-sage-deep'
+          : 'rev-pill text-label-sm px-md py-xs rounded-full bg-warm-cream text-error';
+      }
+      modal.hidden = true;
+    });
+  </script>
+
+
+</body></html>
