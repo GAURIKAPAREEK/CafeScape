@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CafeScape Owner — Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-espresso': '#3B2314',
+        'warm-cream': '#F5EDE2',
+        'muted-sage': '#6E8268',
+        'sage-tint': '#E4EDE1',
+        'sage-deep': '#394C35',
+        'beige': '#EAE0D2',
+        'ivory': '#FAF6F0',
+        'charcoal': '#26221F',
+        'success': '#2E6B3E',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B06',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'light-primary': '#3B2314',
+        'light-on-primary': '#FAF6F0',
+        'light-primary-container': '#5D402F',
+        'light-on-primary-container': '#FFEDE5',
+        'light-secondary': '#755940',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EDE2',
+        'light-on-secondary-container': '#3B2314',
+        'light-tertiary': '#394C35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E4EDE1',
+        'light-on-tertiary-container': '#20361D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF6F0',
+        'light-on-background': '#26221F',
+        'light-surface': '#FAF6F0',
+        'light-surface-dim': '#EAE0D2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5EDE2',
+        'light-surface-container': '#EAE0D2',
+        'light-surface-container-high': '#E2D6C7',
+        'light-surface-container-highest': '#D9CBB9',
+        'light-on-surface': '#26221F',
+        'light-surface-variant': '#F0DFD7',
+        'light-on-surface-variant': '#50443F',
+        'light-outline': '#82746E',
+        'light-outline-variant': '#D4C3BB',
+        'light-inverse-surface': '#26221F',
+        'light-inverse-on-surface': '#FAF6F0',
+        'light-inverse-primary': '#E7BEA8',
+        'dark-primary': '#E7BEA8',
+        'dark-on-primary': '#3B2314',
+        'dark-primary-container': '#5D402F',
+        'dark-on-primary-container': '#FFEDE5',
+        'dark-secondary': '#E5BFA1',
+        'dark-on-secondary': '#432B16',
+        'dark-secondary-container': '#5C412A',
+        'dark-on-secondary-container': '#F5EDE2',
+        'dark-tertiary': '#B3CEAC',
+        'dark-on-tertiary': '#20361D',
+        'dark-tertiary-container': '#364C32',
+        'dark-on-tertiary-container': '#E4EDE1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#18120D',
+        'dark-on-background': '#EDE0D8',
+        'dark-surface': '#18120D',
+        'dark-surface-dim': '#120D09',
+        'dark-surface-bright': '#3F3832',
+        'dark-surface-container-lowest': '#120D09',
+        'dark-surface-container-low': '#201A15',
+        'dark-surface-container': '#241E19',
+        'dark-surface-container-high': '#2F2923',
+        'dark-surface-container-highest': '#3A332E',
+        'dark-on-surface': '#EDE0D8',
+        'dark-surface-variant': '#50443F',
+        'dark-on-surface-variant': '#D4C3BB',
+        'dark-outline': '#9C8E87',
+        'dark-outline-variant': '#50443F',
+        'dark-inverse-surface': '#EDE0D8',
+        'dark-inverse-on-surface': '#26221F',
+        'dark-inverse-primary': '#3B2314',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bodoni Moda"', 'sans-serif'],
+        'headline': ['"Bodoni Moda"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-ivory text-charcoal font-body">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-ivory" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Desktop Sidebar -->
+    <aside data-component-id="sidebar-default" data-component-type="sidebar" data-component-variant="default" aria-label="Owner dashboard navigation" class="hidden lg:flex w-64 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant p-lg flex-col justify-between gap-2xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-xl">
+        <div class="flex items-center justify-between px-sm">
+          <a href="../home/Homepage.html" class="flex items-center gap-sm">
+            <span class="w-8 h-8 rounded-full bg-deep-espresso text-ivory inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_cafe</span>
+            </span>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">CafeScape</span>
+          </a>
+          <span data-design-text-token="label-sm" class="text-label-sm px-sm py-xs rounded-full bg-warm-cream text-deep-espresso">Owner</span>
+        </div>
+
+        <div class="px-sm py-sm rounded-lg bg-warm-cream border border-light-outline-variant">
+          <p data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-variant">Active Café</p>
+          <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso font-semibold mt-xs">Half Light Roasters</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">C-Scheme · Jaipur</p>
+        </div>
+
+        <nav class="flex flex-col gap-xs" aria-label="Owner sections">
+          <a href="../owner-overview/OwnerOverview.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-md bg-deep-espresso text-ivory transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Overview</span>
+          </a>
+          <a href="../owner-profile/OwnerProfile.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Café Profile &amp; Hours</span>
+          </a>
+          <a href="../owner-gallery/OwnerGallery.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_library</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Photo Gallery</span>
+          </a>
+          <a href="../owner-menu/OwnerMenu.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Menu &amp; Pricing</span>
+          </a>
+          <a href="../owner-offers/OwnerOffers.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_offer</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Offers &amp; Promos</span>
+          </a>
+          <a href="../owner-reviews/OwnerReviews.html" class="flex items-center justify-between px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">reviews</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Customer Reviews</span>
+            </span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm bg-sage-tint text-sage-deep px-sm rounded-full tabular-nums">4</span>
+          </a>
+          <a href="../owner-analytics/OwnerAnalytics.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Analytics</span>
+          </a>
+          <a href="../owner-ai-assistant/OwnerAiAssistant.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">AI Assistant</span>
+          </a>
+          <a href="../owner-settings/OwnerSettings.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream hover:text-deep-espresso transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Account Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-lg border-t border-light-outline-variant flex flex-col gap-sm">
+        <a href="../cafe-details/CafeDetails.html" class="flex items-center gap-sm px-sm py-xs rounded-md text-deep-espresso hover:bg-warm-cream transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+          <span data-design-text-token="label-md" class="text-label-md">View Public Listing</span>
+        </a>
+        <div class="flex items-center gap-md px-sm pt-xs">
+          <div class="w-9 h-9 rounded-full bg-warm-cream text-deep-espresso inline-flex items-center justify-center font-headline text-title-md">RM</div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Rohan Mehra</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Owner · Jaipur</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="owner-mobile-drawer" hidden class="fixed inset-0 z-50 lg:hidden bg-charcoal/40 flex">
+      <div class="w-72 max-w-full bg-light-surface-container-lowest min-h-[1024px] p-lg flex flex-col justify-between gap-xl border-r border-light-outline-variant" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-lg">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">CafeScape Owner</span>
+            <button type="button" id="close-drawer-btn" aria-label="Close navigation menu" class="w-9 h-9 rounded-full bg-warm-cream text-deep-espresso inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          </div>
+          <nav class="flex flex-col gap-xs" aria-label="Mobile owner sections">
+            <a href="../owner-overview/OwnerOverview.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded-md bg-deep-espresso text-ivory">
+              <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Overview</span>
+            </a>
+            <a href="../owner-profile/OwnerProfile.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">storefront</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Café Profile &amp; Hours</span>
+            </a>
+            <a href="../owner-gallery/OwnerGallery.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">photo_library</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Photo Gallery</span>
+            </a>
+            <a href="../owner-menu/OwnerMenu.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">menu_book</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Menu &amp; Pricing</span>
+            </a>
+            <a href="../owner-offers/OwnerOffers.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">local_offer</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Offers &amp; Promos</span>
+            </a>
+            <a href="../owner-reviews/OwnerReviews.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">reviews</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Customer Reviews</span>
+            </a>
+            <a href="../owner-analytics/OwnerAnalytics.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">monitoring</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Analytics</span>
+            </a>
+            <a href="../owner-ai-assistant/OwnerAiAssistant.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">AI Assistant</span>
+            </a>
+            <a href="../owner-settings/OwnerSettings.html" class="flex items-center gap-md px-md py-sm rounded-md text-light-on-surface-variant hover:bg-warm-cream">
+              <span class="material-symbols-outlined text-[20px]">settings</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Account Settings</span>
+            </a>
+          </nav>
+        </div>
+        <a href="../cafe-details/CafeDetails.html" class="px-md py-sm rounded-md bg-warm-cream text-deep-espresso text-center">
+          <span data-design-text-token="label-lg" class="text-label-lg">View Public Listing</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur border-b border-light-outline-variant px-lg lg:px-2xl py-md flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md">
+          <button type="button" id="open-drawer-btn" aria-label="Open navigation menu" class="lg:hidden w-10 h-10 rounded-md bg-warm-cream text-deep-espresso inline-flex items-center justify-center border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-deep-espresso text-balance">Good morning, Rohan</h1>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Here is how Half Light Coffee Roasters is performing in Jaipur.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-sm">
+          <span data-design-text-token="label-sm" class="text-label-sm px-md py-xs rounded-full bg-sage-tint text-sage-deep border border-light-outline-variant">Sample Data · Demo</span>
+          <button type="button" id="refresh-overview-btn" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-warm-cream text-deep-espresso border border-light-outline-variant hover:bg-beige transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md" class="text-label-md hidden sm:inline">Preview Sync</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-lg lg:p-2xl flex flex-col gap-2xl max-w-6xl w-full mx-auto">
+
+        <!-- Loading Skeleton State (toggled by Preview Sync button) -->
+        <section id="overview-loading" hidden aria-live="polite" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md" aria-busy="true">
+            <div class="h-4 w-28 rounded-sm bg-warm-cream animate-pulse"></div>
+            <div class="h-8 w-20 rounded-sm bg-beige animate-pulse"></div>
+            <div class="h-3 w-36 rounded-sm bg-warm-cream animate-pulse"></div>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md" aria-busy="true">
+            <div class="h-4 w-28 rounded-sm bg-warm-cream animate-pulse"></div>
+            <div class="h-8 w-20 rounded-sm bg-beige animate-pulse"></div>
+            <div class="h-3 w-36 rounded-sm bg-warm-cream animate-pulse"></div>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md" aria-busy="true">
+            <div class="h-4 w-28 rounded-sm bg-warm-cream animate-pulse"></div>
+            <div class="h-8 w-20 rounded-sm bg-beige animate-pulse"></div>
+            <div class="h-3 w-36 rounded-sm bg-warm-cream animate-pulse"></div>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md" aria-busy="true">
+            <div class="h-4 w-28 rounded-sm bg-warm-cream animate-pulse"></div>
+            <div class="h-8 w-20 rounded-sm bg-beige animate-pulse"></div>
+            <div class="h-3 w-36 rounded-sm bg-warm-cream animate-pulse"></div>
+          </div>
+        </section>
+
+        <!-- Sample Data KPI Cards -->
+        <section id="overview-kpis" aria-label="Sample performance summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col justify-between gap-md shadow-[0_8px_24px_-4px_rgba(59,35,20,0.06)]">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Profile Views (30d)</span>
+              <span class="w-9 h-9 rounded-full bg-warm-cream text-deep-espresso inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </span>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-mono text-headline-lg text-deep-espresso tabular-nums">4,820</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-sage-deep mt-xs">+16% vs last month · Sample</p>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col justify-between gap-md shadow-[0_8px_24px_-4px_rgba(59,35,20,0.06)]">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Favourites &amp; Saves</span>
+              <span class="w-9 h-9 rounded-full bg-warm-cream text-deep-espresso inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark</span>
+              </span>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-mono text-headline-lg text-deep-espresso tabular-nums">612</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-sage-deep mt-xs">+48 saved this week · Sample</p>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col justify-between gap-md shadow-[0_8px_24px_-4px_rgba(59,35,20,0.06)]">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Guest Rating</span>
+              <span class="w-9 h-9 rounded-full bg-warm-cream text-deep-espresso inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              </span>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-mono text-headline-lg text-deep-espresso tabular-nums">4.8</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant mt-xs">128 reviews · 4 need reply</p>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col justify-between gap-md shadow-[0_8px_24px_-4px_rgba(59,35,20,0.06)]">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Offer Redemptions</span>
+              <span class="w-9 h-9 rounded-full bg-sage-tint text-sage-deep inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_offer</span>
+              </span>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-mono text-headline-lg text-deep-espresso tabular-nums">94</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant mt-xs">2 active Jaipur promos · Sample</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Quick Actions for Non-Technical Owners -->
+        <section aria-label="Quick actions" class="bg-warm-cream border border-light-outline-variant rounded-xl p-xl flex flex-col md:flex-row md:items-center justify-between gap-lg">
+          <div>
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-deep-espresso">Simple tasks to keep your café fresh</h2>
+            <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant mt-xs">Update today&#39;s specials, reply to guests, or ask the AI assistant for ideas in plain English.</p>
+          </div>
+          <div class="flex flex-wrap gap-sm">
+            <a href="../owner-reviews/OwnerReviews.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-md bg-deep-espresso text-ivory hover:bg-light-primary-container transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">reply</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Reply to 4 reviews</span>
+            </a>
+            <a href="../owner-menu/OwnerMenu.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-md bg-light-surface-container-lowest text-deep-espresso border border-light-outline-variant hover:bg-beige transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Add menu item</span>
+            </a>
+            <a href="../owner-ai-assistant/OwnerAiAssistant.html" class="inline-flex items-center gap-xs px-lg py-sm rounded-md bg-sage-tint text-sage-deep border border-light-outline-variant hover:bg-beige transition-colors">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg" class="text-label-lg">Ask AI Assistant</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-xl items-stretch">
+          <!-- COMPONENT: chart-default -->
+          <article data-component-id="chart-default" data-component-type="chart" data-component-variant="default" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-lg shadow-[0_8px_24px_-4px_rgba(59,35,20,0.05)]">
+            <div class="flex items-start justify-between gap-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Weekly Profile Views (Sample Data)</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Most Jaipur guests discover you between 4 PM and 8 PM</p>
+              </div>
+              <span data-design-text-token="label-sm" class="text-label-sm bg-sage-tint text-sage-deep px-md py-xs rounded-full">+18% wk/wk</span>
+            </div>
+
+            <div class="h-44 flex items-end justify-between gap-sm pt-md border-b border-light-outline-variant pb-sm">
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-warm-cream rounded-t-sm h-[48%]" title="Mon: 460 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Mon</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-warm-cream rounded-t-sm h-[58%]" title="Tue: 540 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Tue</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-warm-cream rounded-t-sm h-[64%]" title="Wed: 610 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Wed</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-muted-sage rounded-t-sm h-[76%]" title="Thu: 720 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Thu</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-deep-espresso rounded-t-sm h-[92%]" title="Fri: 880 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-espresso">Fri</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-deep-espresso rounded-t-sm h-[100%]" title="Sat: 960 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-espresso">Sat</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full max-w-[32px] bg-muted-sage rounded-t-sm h-[84%]" title="Sun: 790 views"></div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Sun</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- COMPONENT: chart-trend -->
+          <article data-component-id="chart-trend" data-component-type="chart" data-component-variant="trend" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-lg shadow-[0_8px_24px_-4px_rgba(59,35,20,0.05)]">
+            <div class="flex items-start justify-between gap-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Favourites &amp; AI Match Saves (Sample)</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Last 30 days across C-Scheme &amp; Bani Park</p>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-deep-espresso tabular-nums">612 saves</span>
+            </div>
+
+            <svg viewBox="0 0 360 140" class="w-full h-44 overflow-visible" role="img" aria-label="Upward trend of customer favourites">
+              <defs>
+                <linearGradient id="sageFillOverview" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6E8268" stop-opacity="0.25"></stop>
+                  <stop offset="100%" stop-color="#6E8268" stop-opacity="0.0"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M0,115 C60,105 90,85 150,78 C210,70 250,40 360,18 L360,140 L0,140 Z" fill="url(#sageFillOverview)"></path>
+              <path d="M0,115 C60,105 90,85 150,78 C210,70 250,40 360,18" fill="none" stroke="#3B2314" stroke-width="3" stroke-linecap="round"></path>
+              <circle cx="360" cy="18" r="5" fill="#6E8268" stroke="#FAF6F0" stroke-width="2"></circle>
+            </svg>
+          </article>
+        </section>
+
+        <!-- Recent Guest Reviews Table -->
+        <section data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg overflow-hidden shadow-[0_8px_24px_-4px_rgba(59,35,20,0.05)]">
+          <div class="p-lg border-b border-light-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Recent Customer Reviews (Sample)</h2>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Guests love your shaded courtyard and pour-over menu.</p>
+            </div>
+            <a href="../owner-reviews/OwnerReviews.html" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-warm-cream text-deep-espresso hover:bg-beige transition-colors">
+              <span data-design-text-token="label-md" class="text-label-md">Manage all reviews</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-warm-cream border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Guest</span></th>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Rating</span></th>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Highlight</span></th>
+                  <th scope="col" class="px-lg py-md"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Status</span></th>
+                  <th scope="col" class="px-lg py-md text-right"><span data-design-text-token="label-md" class="text-label-md text-deep-espresso">Action</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-warm-cream/40 transition-colors">
+                  <td class="px-lg py-md"><span data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Ananya Sharma</span></td>
+                  <td class="px-lg py-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-espresso tabular-nums">5.0 ★</span></td>
+                  <td class="px-lg py-md"><span data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Quiet Wi-Fi zone &amp; Ratnagiri V60</span></td>
+                  <td class="px-lg py-md"><span data-design-text-token="label-sm" class="text-label-sm px-md py-xs rounded-full bg-warm-cream text-deep-espresso">Needs reply</span></td>
+                  <td class="px-lg py-md text-right"><a href="../owner-reviews/OwnerReviews.html" class="text-label-md text-deep-espresso underline">Reply</a></td>
+                </tr>
+                <tr class="hover:bg-warm-cream/40 transition-colors">
+                  <td class="px-lg py-md"><span data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Kabir Singhania</span></td>
+                  <td class="px-lg py-md"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-deep-espresso tabular-nums">4.5 ★</span></td>
+                  <td class="px-lg py-md"><span data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Great evening courtyard vibe</span></td>
+                  <td class="px-lg py-md"><span data-design-text-token="label-sm" class="text-label-sm px-md py-xs rounded-full bg-sage-tint text-sage-deep">Replied</span></td>
+                  <td class="px-lg py-md text-right"><a href="../owner-reviews/OwnerReviews.html" class="text-label-md text-light-on-surface-variant hover:text-deep-espresso">View</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      
+      <!-- React/TypeScript State Templates (hidden by default; toggle via viewState === "loading" | "empty" | "error") -->
+      <section data-ui-states class="flex flex-col gap-md" aria-label="View state templates">
+        <div data-ui-state="loading" hidden role="status" aria-live="polite" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md animate-pulse">
+          <div class="h-5 w-48 bg-warm-cream rounded"></div>
+          <div class="h-4 w-full bg-warm-cream rounded"></div>
+          <div class="h-4 w-3/4 bg-warm-cream rounded"></div>
+        </div>
+        <div data-ui-state="empty" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-2xl text-center flex flex-col items-center gap-sm">
+          <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">inbox</span>
+          <p data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Nothing to show yet</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Adjust your filters or check back shortly.</p>
+        </div>
+        <div data-ui-state="error" hidden role="alert" class="bg-light-surface-container-lowest border border-error/40 rounded-lg p-xl flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[22px] text-error" aria-hidden="true">error_outline</span>
+            <div>
+              <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Unable to load this section</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Please check your connection and try again.</p>
+            </div>
+          </div>
+          <button type="button" data-retry-btn class="px-lg py-sm rounded-md bg-deep-espresso text-ivory text-label-lg">Retry</button>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const drawer = document.getElementById('owner-mobile-drawer');
+      const openBtn = document.getElementById('open-drawer-btn');
+      const closeBtn = document.getElementById('close-drawer-btn');
+      if (openBtn && drawer) openBtn.addEventListener('click', () => { drawer.hidden = false; });
+      if (closeBtn && drawer) closeBtn.addEventListener('click', () => { drawer.hidden = true; });
+      if (drawer) drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.hidden = true; });
+
+      const refreshBtn = document.getElementById('refresh-overview-btn');
+      const loadingEl = document.getElementById('overview-loading');
+      const kpisEl = document.getElementById('overview-kpis');
+      if (refreshBtn && loadingEl && kpisEl) {
+        refreshBtn.addEventListener('click', () => {
+          kpisEl.hidden = true;
+          loadingEl.hidden = false;
+          setTimeout(() => {
+            loadingEl.hidden = true;
+            kpisEl.hidden = false;
+          }, 900);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
