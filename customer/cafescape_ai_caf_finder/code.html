@@ -1,0 +1,298 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Café Finder — CafeScape Jaipur</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-espresso': '#3B2314',
+        'warm-cream': '#F5EDE2',
+        'muted-sage': '#6E8268',
+        'sage-tint': '#E4EDE1',
+        'sage-deep': '#394C35',
+        'beige': '#EAE0D2',
+        'ivory': '#FAF6F0',
+        'charcoal': '#26221F',
+        'success': '#2E6B3E',
+        'on-success': '#FFFFFF',
+        'warning': '#9A5B06',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'light-primary': '#3B2314',
+        'light-on-primary': '#FAF6F0',
+        'light-primary-container': '#5D402F',
+        'light-on-primary-container': '#FFEDE5',
+        'light-secondary': '#755940',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F5EDE2',
+        'light-on-secondary-container': '#3B2314',
+        'light-tertiary': '#394C35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E4EDE1',
+        'light-on-tertiary-container': '#20361D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF6F0',
+        'light-on-background': '#26221F',
+        'light-surface': '#FAF6F0',
+        'light-surface-dim': '#EAE0D2',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5EDE2',
+        'light-surface-container': '#EAE0D2',
+        'light-surface-container-high': '#E2D6C7',
+        'light-surface-container-highest': '#D9CBB9',
+        'light-on-surface': '#26221F',
+        'light-surface-variant': '#F0DFD7',
+        'light-on-surface-variant': '#50443F',
+        'light-outline': '#82746E',
+        'light-outline-variant': '#D4C3BB',
+        'light-inverse-surface': '#26221F',
+        'light-inverse-on-surface': '#FAF6F0',
+        'light-inverse-primary': '#E7BEA8',
+        'dark-primary': '#E7BEA8',
+        'dark-on-primary': '#3B2314',
+        'dark-primary-container': '#5D402F',
+        'dark-on-primary-container': '#FFEDE5',
+        'dark-secondary': '#E5BFA1',
+        'dark-on-secondary': '#432B16',
+        'dark-secondary-container': '#5C412A',
+        'dark-on-secondary-container': '#F5EDE2',
+        'dark-tertiary': '#B3CEAC',
+        'dark-on-tertiary': '#20361D',
+        'dark-tertiary-container': '#364C32',
+        'dark-on-tertiary-container': '#E4EDE1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#18120D',
+        'dark-on-background': '#EDE0D8',
+        'dark-surface': '#18120D',
+        'dark-surface-dim': '#120D09',
+        'dark-surface-bright': '#3F3832',
+        'dark-surface-container-lowest': '#120D09',
+        'dark-surface-container-low': '#201A15',
+        'dark-surface-container': '#241E19',
+        'dark-surface-container-high': '#2F2923',
+        'dark-surface-container-highest': '#3A332E',
+        'dark-on-surface': '#EDE0D8',
+        'dark-surface-variant': '#50443F',
+        'dark-on-surface-variant': '#D4C3BB',
+        'dark-outline': '#9C8E87',
+        'dark-outline-variant': '#50443F',
+        'dark-inverse-surface': '#EDE0D8',
+        'dark-inverse-on-surface': '#26221F',
+        'dark-inverse-primary': '#3B2314',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"Bodoni Moda"', 'sans-serif'],
+        'headline': ['"Bodoni Moda"', 'sans-serif'],
+        'title': ['"Raleway"', 'sans-serif'],
+        'body': ['"Raleway"', 'sans-serif'],
+        'label': ['"Raleway"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-ivory text-charcoal font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur border-b border-light-outline-variant">
+    <nav data-component-id="navigation-default" data-component-type="navigation" data-component-variant="default" aria-label="Primary navigation" class="max-w-7xl mx-auto px-lg md:px-2xl py-md flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-lg">
+        <a href="../home/Homepage.html" class="flex items-center gap-sm rounded-sm">
+          <span class="w-9 h-9 rounded-full bg-deep-espresso text-ivory inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">local_cafe</span></span>
+          <div class="flex flex-col"><span data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso leading-none">CafeScape</span><span data-design-text-token="label-sm" class="text-label-sm text-sage-deep">Jaipur · Demo</span></div>
+        </a>
+        <div class="hidden lg:flex items-center gap-xs pl-lg border-l border-light-outline-variant">
+          <a href="../home/Homepage.html" class="px-md py-sm rounded-full text-light-on-surface-variant hover:text-deep-espresso"><span data-design-text-token="label-lg" class="text-label-lg">Home</span></a>
+          <a href="../explore-cafes/ExploreCafes.html" class="px-md py-sm rounded-full text-light-on-surface-variant hover:text-deep-espresso"><span data-design-text-token="label-lg" class="text-label-lg">Explore Cafés</span></a>
+          <a href="../ai-cafe-finder/AiCafeFinder.html" aria-current="page" class="px-md py-sm rounded-full bg-warm-cream text-deep-espresso"><span data-design-text-token="label-lg" class="text-label-lg">AI Finder</span></a>
+          <a href="../map-view/MapView.html" class="px-md py-sm rounded-full text-light-on-surface-variant hover:text-deep-espresso"><span data-design-text-token="label-lg" class="text-label-lg">Map</span></a>
+          <a href="../compare-cafes/CompareCafes.html" class="px-md py-sm rounded-full text-light-on-surface-variant hover:text-deep-espresso"><span data-design-text-token="label-lg" class="text-label-lg">Compare</span></a>
+        </div>
+      </div>
+      <div class="flex items-center gap-sm">
+        <a href="../favourites/Favourites.html" aria-label="Favourites" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-deep-espresso hover:bg-warm-cream"><span class="material-symbols-outlined text-[20px]">favorite</span></a>
+        <a href="../customer-profile/CustomerProfile.html" class="hidden sm:inline-flex items-center gap-xs px-md py-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-deep-espresso"><span class="material-symbols-outlined text-[18px]">person</span><span data-design-text-token="label-md" class="text-label-md">Ananya</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-lg md:px-2xl py-2xl flex flex-col gap-xl">
+    <div class="flex items-center justify-between border-b border-light-outline-variant pb-lg">
+      <div>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-deep-espresso">AI Café Finder</h1>
+        <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">Describe your mood, locality, or brew preference in Jaipur · Demo Concierge</p>
+      </div>
+      <span data-design-text-token="label-sm" class="px-md py-xs rounded-full bg-sage-tint text-sage-deep text-label-sm">Jaipur Context Active</span>
+    </div>
+
+    <!-- Chat Thread -->
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-xl flex flex-col gap-xl shadow-[0_8px_24px_-4px_rgba(59,35,20,0.05)]">
+      <!-- User Message -->
+      <div class="flex justify-end">
+        <div class="max-w-lg bg-deep-espresso text-ivory rounded-xl rounded-br-sm px-xl py-md">
+          <p data-design-text-token="body-md" class="text-body-md">I need a quiet, aesthetic café in C-Scheme or Bani Park for 3 hours of deep work this afternoon, with great pour-over under ₹600 for two.</p>
+        </div>
+      </div>
+
+      <!-- AI Response + Inline Café Cards -->
+      <div class="flex flex-col gap-lg max-w-3xl">
+        <div class="flex items-start gap-md">
+          <span class="w-9 h-9 rounded-full bg-sage-tint text-sage-deep inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+          </span>
+          <div class="bg-warm-cream rounded-xl rounded-tl-sm px-xl py-md flex flex-col gap-sm">
+            <p data-design-text-token="body-md" class="text-body-md text-deep-espresso">
+              Here are the top 2 quiet specialty cafés in Jaipur matching your criteria right now—both have fiber Wi-Fi, power outlets, and afternoon seating available:
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg pl-0 sm:pl-12">
+          <article class="bg-ivory border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
+            <img src="images/image_1.png" alt="Half Light Coffee Roasters" class="w-full h-36 object-cover">
+            <div class="p-lg flex flex-col gap-sm flex-1">
+              <div class="flex items-center justify-between">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Half Light Roasters</h3>
+                <span data-design-text-token="label-sm" class="text-label-sm bg-sage-tint text-sage-deep px-sm py-xs rounded-full">98% Match</span>
+              </div>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">C-Scheme · 100 Mbps Wi-Fi · ₹550 for two</p>
+              <a href="../cafe-details/CafeDetails.html" class="mt-auto text-label-md text-deep-espresso font-semibold hover:underline">View details &amp; reserve →</a>
+            </div>
+          </article>
+
+          <article class="bg-ivory border border-light-outline-variant rounded-lg overflow-hidden flex flex-col">
+            <img src="images/image_2.png" alt="Curious Life Roastery" class="w-full h-36 object-cover">
+            <div class="p-lg flex flex-col gap-sm flex-1">
+              <div class="flex items-center justify-between">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Curious Life Roastery</h3>
+                <span data-design-text-token="label-sm" class="text-label-sm bg-sage-tint text-sage-deep px-sm py-xs rounded-full">94% Match</span>
+              </div>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Bani Park · Acoustic corner · ₹500 for two</p>
+              <a href="../cafe-details/CafeDetails.html" class="mt-auto text-label-md text-deep-espresso font-semibold hover:underline">View details &amp; reserve →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Prompt Chips & Composer -->
+      <div class="pt-lg border-t border-light-outline-variant flex flex-col gap-md">
+        <div class="flex flex-wrap gap-xs">
+          <button type="button" class="px-md py-xs rounded-full bg-warm-cream text-deep-espresso text-label-sm hover:bg-beige">Rooftop date night in Malviya Nagar</button>
+          <button type="button" class="px-md py-xs rounded-full bg-warm-cream text-deep-espresso text-label-sm hover:bg-beige">Budget study spots near MI Road</button>
+          <button type="button" class="px-md py-xs rounded-full bg-warm-cream text-deep-espresso text-label-sm hover:bg-beige">Best iced matcha &amp; oat latte</button>
+        </div>
+        <form class="flex items-center gap-sm">
+          <input type="text" aria-label="Message AI Café Finder" placeholder="Ask about noise levels, parking, vegan options, or Jaipur neighborhoods..." class="flex-1 rounded-full border border-light-outline-variant bg-ivory px-xl py-md text-body-md text-charcoal focus:border-deep-espresso focus:ring-deep-espresso">
+          <button type="submit" class="px-xl py-md rounded-full bg-deep-espresso text-ivory hover:bg-light-primary-container transition-colors">
+            <span data-design-text-token="label-lg" class="text-label-lg">Ask AI</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  
+      <!-- React/TypeScript State Templates (hidden by default; toggle via viewState === "loading" | "empty" | "error") -->
+      <section data-ui-states class="flex flex-col gap-md" aria-label="View state templates">
+        <div data-ui-state="loading" hidden role="status" aria-live="polite" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-xl flex flex-col gap-md animate-pulse">
+          <div class="h-5 w-48 bg-warm-cream rounded"></div>
+          <div class="h-4 w-full bg-warm-cream rounded"></div>
+          <div class="h-4 w-3/4 bg-warm-cream rounded"></div>
+        </div>
+        <div data-ui-state="empty" hidden class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-2xl text-center flex flex-col items-center gap-sm">
+          <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">inbox</span>
+          <p data-design-text-token="title-md" class="font-headline text-title-md text-deep-espresso">Nothing to show yet</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Adjust your filters or check back shortly.</p>
+        </div>
+        <div data-ui-state="error" hidden role="alert" class="bg-light-surface-container-lowest border border-error/40 rounded-lg p-xl flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[22px] text-error" aria-hidden="true">error_outline</span>
+            <div>
+              <p data-design-text-token="label-lg" class="text-label-lg text-deep-espresso">Unable to load this section</p>
+              <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Please check your connection and try again.</p>
+            </div>
+          </div>
+          <button type="button" data-retry-btn class="px-lg py-sm rounded-md bg-deep-espresso text-ivory text-label-lg">Retry</button>
+        </div>
+      </section>
+      </main>
+
+  <footer data-component-id="footer-default" data-component-type="footer" data-component-variant="default" class="bg-warm-cream border-t border-light-outline-variant mt-auto">
+    <div class="max-w-7xl mx-auto px-lg md:px-2xl py-xl flex flex-col sm:flex-row items-center justify-between gap-md">
+      <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">© 2026 CafeScape India · Demo Data for Jaipur, Rajasthan</span>
+      <a href="../explore-cafes/ExploreCafes.html" class="text-body-sm text-deep-espresso hover:underline">Switch to Filter View</a>
+    </div>
+  </footer>
+
+
+
+</body></html>
