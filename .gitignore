@@ -1,0 +1,91 @@
+
+# ==============================
+# ENVIRONMENT VARIABLES & SECRETS
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ==============================
+# NODE.JS / REACT / VITE
+# ==============================
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.npm/
+*.tsbuildinfo
+
+# ==============================
+# PYTHON / FASTAPI / AI BACKEND
+# ==============================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+*.egg-info/
+wheels/
+
+# ==============================
+# LOGS & TEMPORARY FILES
+# ==============================
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# ==============================
+# IDE & EDITOR
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==============================
+# OPERATING SYSTEM
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# DEPLOYMENT / LOCAL CONFIG
+# ==============================
+.vercel/
+.netlify/
+.turbo/
+
+# ==============================
+# TEST & COVERAGE OUTPUT
+# ==============================
+.nyc_output/
+playwright-report/
+test-results/
+
+# ==============================
+# LOCAL DATABASE / BACKUPS
+# ==============================
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.dump
+
+# ==============================
+# UPLOADS & GENERATED FILES
+# ==============================
+uploads/
+generated/
