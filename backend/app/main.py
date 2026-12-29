@@ -19,6 +19,7 @@ from app.auth import (
 )
 from app.config import settings
 from app.image_sanitizer import MAX_CAFE_PHOTO_BYTES, sanitize_cafe_image
+from app.osm_importer import import_osm_jaipur_cafes
 from app.modules.business_assistant import run_business_assistant
 from app.modules.crowd_estimation import estimate_crowd
 from app.modules.nl_search import run_nl_search
@@ -214,6 +215,21 @@ def admin_invalidate_cache(
     enforce_rate_limit(request, user.id)
     invalidate_approved_cafes_cache()
     return {"status": "ok", "cache_invalidated": True}
+
+
+@app.post("/api/v1/admin/import-osm-jaipur")
+def admin_import_osm_jaipur(
+    request: Request,
+    user: AuthenticatedUser = Depends(require_authenticated_user),
+) -> dict:
+    """Admin-only one-click import of all real Jaipur cafés from OpenStreetMap Overpass API."""
+    if user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator authorization required.")
+    enforce_rate_limit(request, user.id)
+    sb = get_supabase_client()
+    result = import_osm_jaipur_cafes(sb, user.id)
+    invalidate_approved_cafes_cache()
+    return result
 
 
 @app.post("/api/v1/owner/photos/upload")
