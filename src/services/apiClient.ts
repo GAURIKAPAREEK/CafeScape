@@ -32,7 +32,7 @@ function buildUrl(endpoint: string, query?: Record<string, QueryValue>): string 
 }
 
 export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { query, body, timeoutMs = 15000, headers, ...rest } = options;
+  const { query, body, timeoutMs = 70000, headers, ...rest } = options;
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
