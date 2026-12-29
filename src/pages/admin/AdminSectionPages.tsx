@@ -25,6 +25,7 @@ import {
   useToast,
   ViewStateBoundary,
 } from '@/components/ui';
+import { env } from '@/config/env';
 import { useAuth } from '@/context/AuthContext';
 import { adminService } from '@/services/adminService';
 import type { DataSource } from '@/services/customerDataService';
@@ -54,6 +55,7 @@ export function AdminApprovedCafesPage() {
   const [search, setSearch] = useState('');
   const [suspending, setSuspending] = useState<AdminCafeRow | null>(null);
   const [reason, setReason] = useState('');
+  const [importingOsm, setImportingOsm] = useState(false);
 
   const load = async () => {
     setStatus('loading');
@@ -79,9 +81,36 @@ export function AdminApprovedCafesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-headline text-3xl text-deep-espresso">Approved Cafés</h1>
-        <p className="text-sm text-text-muted mt-1">Manage live Jaipur listings, featured flags, or suspend misleading entries.</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-headline text-3xl text-deep-espresso">Approved Cafés</h1>
+          <p className="text-sm text-text-muted mt-1">Manage live Jaipur listings, featured flags, or suspend misleading entries.</p>
+        </div>
+        {env.isBackendConfigured && (
+          <Button
+            variant="secondary"
+            size="sm"
+            isLoading={importingOsm}
+            onClick={() => {
+              setImportingOsm(true);
+              void adminService
+                .importOsmJaipurCafes()
+                .then((res) => {
+                  showToast({
+                    title: 'Jaipur cafés imported',
+                    description: `Found ${res.found_in_osm} in OpenStreetMap · ${res.imported_new} new added.`,
+                  });
+                  return load();
+                })
+                .catch((err) =>
+                  showToast({ title: 'OSM import failed', description: (err as Error).message, variant: 'error' })
+                )
+                .finally(() => setImportingOsm(false));
+            }}
+          >
+            Import All Jaipur Cafés (OSM)
+          </Button>
+        )}
       </div>
       <SampleDataNotice source={source} />
       <SearchBar value={search} onChange={setSearch} placeholder="Search approved cafés..." ariaLabel="Search approved cafés" />
