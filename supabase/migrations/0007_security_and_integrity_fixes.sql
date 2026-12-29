@@ -175,7 +175,7 @@ GRANT EXECUTE ON FUNCTION public.is_cafe_approved(UUID) TO anon, authenticated;
 REVOKE SELECT ON public.cafes FROM anon;
 GRANT SELECT (
   id, slug, name, description, locality, address, pin_code,
-  latitude, longitude, phone, website_url, opening_hours,
+  latitude, longitude, location, phone, website_url, opening_hours,
   price_for_two_inr, categories, rating_avg, review_count,
   verification_status, is_featured, created_at, updated_at
 ) ON public.cafes TO anon;
@@ -315,7 +315,7 @@ DO $$ BEGIN
   ALTER TABLE public.offers
     ADD CONSTRAINT chk_offers_percentage_max_100
     CHECK (discount_type <> 'percentage' OR discount_value <= 100) NOT VALID;
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL; END $$;
 
 CREATE OR REPLACE FUNCTION public.protect_flagged_offers()
 RETURNS TRIGGER
@@ -349,24 +349,24 @@ CREATE TRIGGER trg_offers_protect_flagged
 -- ---------------------------------------------------------------------------
 DO $$ BEGIN
   ALTER TABLE public.reviews ADD CONSTRAINT uq_reviews_id_cafe UNIQUE (id, cafe_id);
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL; END $$;
 
 DO $$ BEGIN
   ALTER TABLE public.review_responses
     ADD CONSTRAINT fk_review_responses_review_cafe
     FOREIGN KEY (review_id, cafe_id) REFERENCES public.reviews(id, cafe_id) ON DELETE CASCADE NOT VALID;
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL; END $$;
 
 DO $$ BEGIN
   ALTER TABLE public.menu_categories ADD CONSTRAINT uq_menu_categories_id_cafe UNIQUE (id, cafe_id);
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL; END $$;
 
 DO $$ BEGIN
   ALTER TABLE public.cafe_menus
     ADD CONSTRAINT fk_cafe_menus_cat_cafe
     FOREIGN KEY (menu_category_id, cafe_id) REFERENCES public.menu_categories(id, cafe_id)
     ON DELETE SET NULL (menu_category_id) NOT VALID;
-EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+EXCEPTION WHEN duplicate_object OR duplicate_table THEN NULL; END $$;
 
 -- ---------------------------------------------------------------------------
 -- 7. Atomic offer redemption RPC enforcing max_redemptions & parent approval
@@ -825,3 +825,19 @@ DO $$ BEGIN
 EXCEPTION WHEN foreign_key_violation THEN
   RAISE NOTICE 'Skipped VALIDATE CONSTRAINT fk_cafe_menus_cat_cafe due to existing orphan row(s).';
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- 16. Explicitly revoke EXECUTE from anon on owner/admin/auth-only RPCs
+--     (Supabase default privileges grant EXECUTE to anon directly, not just PUBLIC)
+-- ---------------------------------------------------------------------------
+REVOKE EXECUTE ON FUNCTION public.admin_review_cafe_listing(UUID, TEXT, TEXT) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.admin_set_cafe_featured(UUID, BOOLEAN) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.admin_moderate_review(UUID, public.review_status, TEXT) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.admin_resolve_report(UUID, public.report_status, TEXT) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.admin_moderate_offer(UUID, public.offer_status, TEXT) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.admin_set_user_active(UUID, BOOLEAN, TEXT) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.admin_get_platform_analytics() FROM anon;
+REVOKE EXECUTE ON FUNCTION public.resubmit_cafe_for_verification(UUID) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.get_owner_cafe_engagement(UUID) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.redeem_offer(UUID) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.set_cafe_cover_photo(UUID, UUID) FROM anon;
