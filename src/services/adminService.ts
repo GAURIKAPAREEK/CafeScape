@@ -182,6 +182,16 @@ function seedSampleLocalities(): AdminLocalityRow[] {
 }
 
 export const adminService = {
+  async importOsmJaipurCafes(): Promise<{ found_in_osm: number; imported_new: number }> {
+    if (!env.isBackendConfigured) {
+      throw new Error('FastAPI backend URL (VITE_API_BASE_URL) is not configured.');
+    }
+    return apiRequest<{ found_in_osm: number; imported_new: number }>(
+      '/api/v1/admin/import-osm-jaipur',
+      { method: 'POST', timeoutMs: 45000 }
+    );
+  },
+
   // -------------------------------------------------------------------------
   // 1. Platform Overview & Real Analytics
   // -------------------------------------------------------------------------
