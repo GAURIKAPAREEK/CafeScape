@@ -1,0 +1,200 @@
+from __future__ import annotations
+
+import re
+import httpx
+from fastapi import HTTPException, status
+from supabase import Client
+
+JAIPUR_LOCALITY_CENTERS = [
+    ("C-Scheme", 26.9061, 75.8022),
+    ("Bani Park", 26.9255, 75.7924),
+    ("Malviya Nagar", 26.8549, 75.8147),
+    ("Johari Bazaar", 26.9195, 75.8268),
+    ("Vaishali Nagar", 26.9114, 75.7445),
+    ("Civil Lines", 26.9069, 75.7834),
+    ("Raja Park", 26.8975, 75.8295),
+    ("Mansarovar", 26.8588, 75.7642),
+    ("MI Road", 26.9163, 75.8124),
+    ("Tonk Road", 26.8682, 75.7968),
+    ("Jagatpura", 26.8275, 75.8624),
+    ("Amer Road", 26.9535, 75.8442),
+]
+
+COVER_IMAGES = [
+    "/images/cafe-half-light.png",
+    "/images/cafe-curious-life.png",
+    "/images/cafe-aravalli.png",
+    "/images/cafe-town-coffee.png",
+    "/images/cafe-explore-4.png",
+    "/images/gallery-1.png",
+    "/images/gallery-2.png",
+    "/images/gallery-3.png",
+    "/images/gallery-4.png",
+    "/images/gallery-5.png",
+    "/images/gallery-6.png",
+]
+
+_PIN_RE = re.compile(r"^302[0-9]{3}$")
+_URL_RE = re.compile(r"^https?://", re.IGNORECASE)
+
+
+def _nearest_locality(lat: float, lng: float) -> str:
+    best_name = JAIPUR_LOCALITY_CENTERS[0][0]
+    best_dist = float("inf")
+    for name, l_lat, l_lng in JAIPUR_LOCALITY_CENTERS:
+        d = (lat - l_lat) ** 2 + (lng - l_lng) ** 2
+        if d < best_dist:
+            best_dist = d
+            best_name = name
+    return best_name
+
+
+def _slugify(name: str, suffix: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9\s-]", "", name.lower().strip())
+    cleaned = re.sub(r"\s+", "-", cleaned)
+    cleaned = re.sub(r"-+", "-", cleaned).strip("-")[:60]
+    return f"{cleaned or 'jaipur-cafe'}-{suffix}"
+
+
+def import_osm_jaipur_cafes(sb: Client, owner_id: str) -> dict:
+    """
+    Fetch all Jaipur cafés (26.5..27.3 N, 75.4..76.2 E) from OpenStreetMap Overpass API
+    and insert them into public.cafes as approved listings with cover photos.
+    """
+    overpass_query = """
+    [out:json][timeout:30];
+    (
+      node["amenity"="cafe"](26.5,75.4,27.3,76.2);
+      way["amenity"="cafe"](26.5,75.4,27.3,76.2);
+    );
+    out center tags;
+    """
+    try:
+        resp = httpx.post(
+            "https://overpass-api.de/api/interpreter",
+            data={"data": overpass_query},
+            timeout=35.0,
+        )
+        resp.raise_for_status()
+        elements = resp.json().get("elements") or []
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Could not fetch Jaipur cafés from OpenStreetMap ({type(exc).__name__}).",
+        )
+
+    rows: list[dict] = []
+    seen: set[tuple[str, float, float]] = set()
+
+    for el in elements:
+        tags = el.get("tags") or {}
+        name = str(tags.get("name") or "").strip()
+        if len(name) < 2 or len(name) > 160:
+            continue
+
+        center = el.get("center") or {}
+        try:
+            lat = float(el.get("lat") if el.get("lat") is not None else center.get("lat"))
+            lng = float(el.get("lon") if el.get("lon") is not None else center.get("lon"))
+        except (TypeError, ValueError):
+            continue
+
+        if not (26.5 <= lat <= 27.3 and 75.4 <= lng <= 76.2):
+            continue
+
+        dedupe_key = (name.lower(), round(lat, 3), round(lng, 3))
+        if dedupe_key in seen:
+            continue
+        seen.add(dedupe_key)
+
+        locality = (
+            str(tags.get("addr:suburb") or tags.get("addr:neighbourhood") or "").strip()
+            or _nearest_locality(lat, lng)
+        )
+        addr_parts = [
+            str(tags.get("addr:housenumber") or "").strip(),
+            str(tags.get("addr:street") or "").strip(),
+            str(tags.get("addr:suburb") or locality).strip(),
+            "Jaipur, Rajasthan",
+        ]
+        address = ", ".join(p for p in addr_parts if p)[:240]
+
+        raw_pin = str(tags.get("addr:postcode") or "").strip()
+        pin_code = raw_pin if _PIN_RE.match(raw_pin) else None
+
+        raw_web = str(tags.get("website") or tags.get("contact:website") or "").strip()
+        website_url = raw_web if _URL_RE.match(raw_web) else None
+
+        has_wifi = tags.get("internet_access") in ("wlan", "yes")
+        categories = ["Specialty Coffee"]
+        if has_wifi:
+            categories.append("Work Friendly")
+        if tags.get("outdoor_seating") == "yes":
+            categories.append("Aesthetic Cafés")
+
+        desc = str(tags.get("description") or "").strip() or (
+            f"Specialty café in {locality}, Jaipur serving coffee, beverages, and light bites."
+        )
+
+        rows.append(
+            {
+                "owner_id": owner_id,
+                "slug": _slugify(name, str(el.get("id", "0"))[-5:]),
+                "name": name,
+                "description": desc,
+                "locality": locality,
+                "address": address,
+                "pin_code": pin_code,
+                "latitude": lat,
+                "longitude": lng,
+                "phone": str(tags.get("phone") or tags.get("contact:phone") or "").strip() or None,
+                "website_url": website_url,
+                "price_for_two_inr": 450,
+                "categories": categories,
+                "verification_status": "approved",
+                "_has_wifi": has_wifi,
+            }
+        )
+
+    imported = 0
+    for i in range(0, len(rows), 40):
+        batch = rows[i : i + 40]
+        payload = [{k: v for k, v in r.items() if k != "_has_wifi"} for r in batch]
+        res = (
+            sb.table("cafes")
+            .upsert(payload, on_conflict="slug", ignore_duplicates=True)
+            .execute()
+        )
+        inserted = res.data or []
+        imported += len(inserted)
+
+        if inserted:
+            photo_rows = [
+                {
+                    "cafe_id": c["id"],
+                    "storage_path": f"seed/osm-{c['slug']}.png",
+                    "public_url": COVER_IMAGES[(i + idx) % len(COVER_IMAGES)],
+                    "caption": f"{c['name']} — {c['locality']}",
+                    "photo_group": "Interior",
+                    "is_cover": True,
+                }
+                for idx, c in enumerate(inserted)
+            ]
+            sb.table("cafe_photos").insert(photo_rows).execute()
+
+            wifi_rows = [
+                {
+                    "cafe_id": c["id"],
+                    "facility_key": "wifi",
+                    "label": "High-speed Wi-Fi",
+                    "is_available": True,
+                }
+                for idx, c in enumerate(inserted)
+                if idx < len(batch) and batch[idx].get("_has_wifi")
+            ]
+            if wifi_rows:
+                sb.table("cafe_facilities").upsert(
+                    wifi_rows, on_conflict="cafe_id,facility_key", ignore_duplicates=True
+                ).execute()
+
+    return {"found_in_osm": len(rows), "imported_new": imported}
