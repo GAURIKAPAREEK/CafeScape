@@ -59,6 +59,71 @@ def _slugify(name: str, suffix: str) -> str:
     return f"{cleaned or 'jaipur-cafe'}-{suffix}"
 
 
+_OSM_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_OSM_DAY_PREFIX = {
+    "mo": 0, "tu": 1, "we": 2, "th": 3, "fr": 4, "sa": 5, "su": 6,
+}
+
+
+def _parse_osm_opening_hours(raw: str | None) -> dict:
+    """Convert common OSM opening_hours strings into CafeScape's weekly JSONB schedule."""
+    if not raw or not isinstance(raw, str):
+        return {}
+    text = raw.strip()
+    if not text:
+        return {}
+    if text == "24/7":
+        return {d: {"open": "00:00", "close": "23:59"} for d in _OSM_DAYS}
+
+    schedule: dict[str, dict] = {}
+    for segment in text.split(";"):
+        part = segment.strip()
+        if not part:
+            continue
+        m = re.search(r"(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})", part)
+        if not m:
+            continue
+        open_t = m.group(1).zfill(5)
+        close_t = m.group(2).zfill(5)
+        prefix = part[: m.start()].strip().lower()
+        target_days = list(_OSM_DAYS)
+        range_m = re.search(r"\b(mo|tu|we|th|fr|sa|su)\s*-\s*(mo|tu|we|th|fr|sa|su)\b", prefix)
+        if range_m:
+            s_idx = _OSM_DAY_PREFIX[range_m.group(1)]
+            e_idx = _OSM_DAY_PREFIX[range_m.group(2)]
+            if s_idx <= e_idx:
+                target_days = _OSM_DAYS[s_idx : e_idx + 1]
+            else:
+                target_days = _OSM_DAYS[s_idx:] + _OSM_DAYS[: e_idx + 1]
+        elif any(k in prefix for k in _OSM_DAY_PREFIX):
+            matched = [_OSM_DAYS[idx] for k, idx in _OSM_DAY_PREFIX.items() if re.search(rf"\b{k}\b", prefix)]
+            if matched:
+                target_days = matched
+        for day in target_days:
+            schedule[day] = {"open": open_t, "close": close_t}
+    return schedule
+
+
+def _extract_osm_facilities(tags: dict) -> list[tuple[str, str]]:
+    """Extract real OSM amenity/facility tags as (facility_key, label) pairs."""
+    facilities: list[tuple[str, str]] = []
+    if tags.get("internet_access") in ("wlan", "yes", "wifi"):
+        facilities.append(("wifi", "High-speed Wi-Fi"))
+    if tags.get("outdoor_seating") == "yes":
+        facilities.append(("courtyard", "Courtyard seating"))
+    if tags.get("air_conditioning") == "yes":
+        facilities.append(("ac", "Air conditioned"))
+    if tags.get("diet:vegan") in ("yes", "only"):
+        facilities.append(("vegan", "Vegan options"))
+    if tags.get("diet:vegetarian") in ("yes", "only"):
+        facilities.append(("vegetarian", "Vegetarian friendly"))
+    if tags.get("takeaway") in ("yes", "only"):
+        facilities.append(("takeaway", "Takeaway available"))
+    if tags.get("wheelchair") in ("yes", "limited"):
+        facilities.append(("wheelchair", "Wheelchair accessible"))
+    return facilities
+
+
 def import_osm_jaipur_cafes(
     sb: Client,
     owner_id: str,
@@ -152,16 +217,31 @@ def import_osm_jaipur_cafes(
         raw_web = str(tags.get("website") or tags.get("contact:website") or "").strip()
         website_url = raw_web if _URL_RE.match(raw_web) else None
 
-        has_wifi = tags.get("internet_access") in ("wlan", "yes")
+        facilities = _extract_osm_facilities(tags)
+        has_wifi = any(k == "wifi" for k, _ in facilities)
+        shop_tag = str(tags.get("shop") or "").strip().lower()
+        cuisine_raw = str(tags.get("cuisine") or "").strip()
+        cuisine_parts = [c.strip().replace("_", " ").title() for c in re.split(r"[;,]", cuisine_raw) if c.strip()]
+
         categories = ["Specialty Coffee"]
-        if has_wifi:
+        if shop_tag == "bakery":
+            categories = ["Bakery & Pastries"]
+        elif shop_tag == "tea" or any("tea" in c.lower() or "chai" in c.lower() for c in cuisine_parts):
+            categories = ["Chai & Tea"]
+        if has_wifi and "Work Friendly" not in categories:
             categories.append("Work Friendly")
-        if tags.get("outdoor_seating") == "yes":
+        if tags.get("outdoor_seating") == "yes" and "Aesthetic Cafés" not in categories:
             categories.append("Aesthetic Cafés")
 
-        desc = str(tags.get("description") or "").strip() or (
-            f"Specialty café in {locality}, Jaipur serving coffee, beverages, and light bites."
-        )
+        opening_hours = _parse_osm_opening_hours(tags.get("opening_hours"))
+
+        raw_desc = str(tags.get("description") or "").strip()
+        if raw_desc:
+            desc = raw_desc
+        elif cuisine_parts:
+            desc = f"Located in {locality}, Jaipur. Known for {', '.join(cuisine_parts[:4])}."
+        else:
+            desc = f"Local café in {locality}, Jaipur."
 
         rows.append(
             {
@@ -176,17 +256,18 @@ def import_osm_jaipur_cafes(
                 "longitude": lng,
                 "phone": str(tags.get("phone") or tags.get("contact:phone") or "").strip() or None,
                 "website_url": website_url,
+                "opening_hours": opening_hours,
                 "price_for_two_inr": 450,
                 "categories": categories,
                 "verification_status": "approved",
-                "_has_wifi": has_wifi,
+                "_facilities": facilities,
             }
         )
 
     imported = 0
     for i in range(0, len(rows), 100):
         batch = rows[i : i + 100]
-        payload = [{k: v for k, v in r.items() if k != "_has_wifi"} for r in batch]
+        payload = [{k: v for k, v in r.items() if k != "_facilities"} for r in batch]
         res = (
             sb.table("cafes")
             .upsert(payload, on_conflict="slug", ignore_duplicates=True)
@@ -209,19 +290,20 @@ def import_osm_jaipur_cafes(
             ]
             sb.table("cafe_photos").insert(photo_rows).execute()
 
-            wifi_rows = [
+            facility_rows = [
                 {
                     "cafe_id": c["id"],
-                    "facility_key": "wifi",
-                    "label": "High-speed Wi-Fi",
+                    "facility_key": f_key,
+                    "label": f_label,
                     "is_available": True,
                 }
                 for idx, c in enumerate(inserted)
-                if idx < len(batch) and batch[idx].get("_has_wifi")
+                if idx < len(batch)
+                for f_key, f_label in batch[idx].get("_facilities", [])
             ]
-            if wifi_rows:
+            if facility_rows:
                 sb.table("cafe_facilities").upsert(
-                    wifi_rows, on_conflict="cafe_id,facility_key", ignore_duplicates=True
+                    facility_rows, on_conflict="cafe_id,facility_key", ignore_duplicates=True
                 ).execute()
 
     return {"found_in_osm": len(rows), "imported_new": imported}
