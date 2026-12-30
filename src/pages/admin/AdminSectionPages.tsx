@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -56,6 +56,8 @@ export function AdminApprovedCafesPage() {
   const [suspending, setSuspending] = useState<AdminCafeRow | null>(null);
   const [reason, setReason] = useState('');
   const [importingOsm, setImportingOsm] = useState(false);
+  const [importingCsv, setImportingCsv] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   const load = async () => {
     setStatus('loading');
@@ -87,29 +89,64 @@ export function AdminApprovedCafesPage() {
           <p className="text-sm text-text-muted mt-1">Manage live Jaipur listings, featured flags, or suspend misleading entries.</p>
         </div>
         {env.isBackendConfigured && (
-          <Button
-            variant="secondary"
-            size="sm"
-            isLoading={importingOsm}
-            onClick={() => {
-              setImportingOsm(true);
-              void adminService
-                .importOsmJaipurCafes()
-                .then((res) => {
-                  showToast({
-                    title: 'Jaipur cafés imported',
-                    description: `Found ${res.found_in_osm} in OpenStreetMap · ${res.imported_new} new added.`,
-                  });
-                  return load();
-                })
-                .catch((err) =>
-                  showToast({ title: 'OSM import failed', description: (err as Error).message, variant: 'error' })
-                )
-                .finally(() => setImportingOsm(false));
-            }}
-          >
-            Import All Jaipur Cafés (OSM)
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={csvInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                setImportingCsv(true);
+                void adminService
+                  .importCsvJaipurCafes(file, true)
+                  .then((res) => {
+                    showToast({
+                      title: 'CSV cafés imported',
+                      description: `${res.imported_new} new added · ${res.updated_existing} existing updated · ${res.skipped_non_cafe} non-café rows skipped.`,
+                    });
+                    return load();
+                  })
+                  .catch((err) =>
+                    showToast({ title: 'CSV import failed', description: (err as Error).message, variant: 'error' })
+                  )
+                  .finally(() => setImportingCsv(false));
+              }}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={importingCsv}
+              onClick={() => csvInputRef.current?.click()}
+            >
+              Import Zomato CSV
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              isLoading={importingOsm}
+              onClick={() => {
+                setImportingOsm(true);
+                void adminService
+                  .importOsmJaipurCafes()
+                  .then((res) => {
+                    showToast({
+                      title: 'Jaipur cafés imported',
+                      description: `Found ${res.found_in_osm} in OpenStreetMap · ${res.imported_new} new added.`,
+                    });
+                    return load();
+                  })
+                  .catch((err) =>
+                    showToast({ title: 'OSM import failed', description: (err as Error).message, variant: 'error' })
+                  )
+                  .finally(() => setImportingOsm(false));
+              }}
+            >
+              Import All Jaipur Cafés (OSM)
+            </Button>
+          </div>
         )}
       </div>
       <SampleDataNotice source={source} />
@@ -830,39 +867,39 @@ export function AdminCategoriesPage() {
       </div>
       <SampleDataNotice source={source} />
       <ViewStateBoundary status={status} onRetry={() => void load()}>
-      <DataTable
-        rows={rows}
-        getRowId={(r) => r.id}
-        columns={[
-          { key: 'name', header: 'Category', render: (r) => <span className="font-semibold text-deep-espresso">{r.name}</span> },
-          { key: 'desc', header: 'Description', render: (r) => r.description },
-          { key: 'status', header: 'Active', render: (r) => <StatusText status={r.isActive ? 'active' : 'paused'} /> },
-          {
-            key: 'actions',
-            header: 'Actions',
-            align: 'right',
-            render: (r) => (
-              <div className="inline-flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(r);
-                    setForm({ name: r.name, description: r.description, sortOrder: String(r.sortOrder), isActive: r.isActive });
-                    setError('');
-                    setModalOpen(true);
-                  }}
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-                <Button variant="ghost" size="sm" className="text-error" onClick={() => setDeleting(r)}>
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </div>
-            ),
-          },
-        ]}
-      />
+        <DataTable
+          rows={rows}
+          getRowId={(r) => r.id}
+          columns={[
+            { key: 'name', header: 'Category', render: (r) => <span className="font-semibold text-deep-espresso">{r.name}</span> },
+            { key: 'desc', header: 'Description', render: (r) => r.description },
+            { key: 'status', header: 'Active', render: (r) => <StatusText status={r.isActive ? 'active' : 'paused'} /> },
+            {
+              key: 'actions',
+              header: 'Actions',
+              align: 'right',
+              render: (r) => (
+                <div className="inline-flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(r);
+                      setForm({ name: r.name, description: r.description, sortOrder: String(r.sortOrder), isActive: r.isActive });
+                      setError('');
+                      setModalOpen(true);
+                    }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                  <Button variant="ghost" size="sm" className="text-error" onClick={() => setDeleting(r)}>
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+        />
       </ViewStateBoundary>
 
       <Modal
@@ -987,47 +1024,47 @@ export function AdminLocalitiesPage() {
       </div>
       <SampleDataNotice source={source} />
       <ViewStateBoundary status={status} onRetry={() => void load()}>
-      <DataTable
-        rows={rows}
-        getRowId={(r) => r.id}
-        columns={[
-          { key: 'name', header: 'Locality', render: (r) => <span className="font-semibold text-deep-espresso">{r.name}</span> },
-          { key: 'pin', header: 'PIN Code', render: (r) => <span className="font-mono text-xs tabular-nums">{r.pinCode}</span> },
-          { key: 'coords', header: 'Coordinates', render: (r) => <span className="font-mono text-xs tabular-nums">{r.latitude.toFixed(4)}, {r.longitude.toFixed(4)}</span> },
-          { key: 'status', header: 'Active', render: (r) => <StatusText status={r.isActive ? 'active' : 'paused'} /> },
-          {
-            key: 'actions',
-            header: 'Actions',
-            align: 'right',
-            render: (r) => (
-              <div className="inline-flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(r);
-                    setForm({
-                      name: r.name,
-                      pinCode: r.pinCode,
-                      description: r.description,
-                      latitude: String(r.latitude),
-                      longitude: String(r.longitude),
-                      isActive: r.isActive,
-                    });
-                    setError('');
-                    setModalOpen(true);
-                  }}
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-                <Button variant="ghost" size="sm" className="text-error" onClick={() => setDeleting(r)}>
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </div>
-            ),
-          },
-        ]}
-      />
+        <DataTable
+          rows={rows}
+          getRowId={(r) => r.id}
+          columns={[
+            { key: 'name', header: 'Locality', render: (r) => <span className="font-semibold text-deep-espresso">{r.name}</span> },
+            { key: 'pin', header: 'PIN Code', render: (r) => <span className="font-mono text-xs tabular-nums">{r.pinCode}</span> },
+            { key: 'coords', header: 'Coordinates', render: (r) => <span className="font-mono text-xs tabular-nums">{r.latitude.toFixed(4)}, {r.longitude.toFixed(4)}</span> },
+            { key: 'status', header: 'Active', render: (r) => <StatusText status={r.isActive ? 'active' : 'paused'} /> },
+            {
+              key: 'actions',
+              header: 'Actions',
+              align: 'right',
+              render: (r) => (
+                <div className="inline-flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(r);
+                      setForm({
+                        name: r.name,
+                        pinCode: r.pinCode,
+                        description: r.description,
+                        latitude: String(r.latitude),
+                        longitude: String(r.longitude),
+                        isActive: r.isActive,
+                      });
+                      setError('');
+                      setModalOpen(true);
+                    }}
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                  <Button variant="ghost" size="sm" className="text-error" onClick={() => setDeleting(r)}>
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                </div>
+              ),
+            },
+          ]}
+        />
       </ViewStateBoundary>
 
       <Modal
