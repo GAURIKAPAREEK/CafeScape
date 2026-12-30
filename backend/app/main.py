@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -19,7 +19,7 @@ from app.auth import (
 )
 from app.config import settings
 from app.image_sanitizer import MAX_CAFE_PHOTO_BYTES, sanitize_cafe_image
-from app.osm_importer import import_osm_jaipur_cafes
+from app.osm_importer import import_osm_jaipur_cafes, import_zomato_csv_jaipur_cafes
 from app.modules.business_assistant import run_business_assistant
 from app.modules.crowd_estimation import estimate_crowd
 from app.modules.nl_search import run_nl_search
@@ -220,6 +220,7 @@ def admin_invalidate_cache(
 @app.post("/api/v1/admin/import-osm-jaipur")
 def admin_import_osm_jaipur(
     request: Request,
+    payload: dict | None = Body(default=None),
     user: AuthenticatedUser = Depends(require_authenticated_user),
 ) -> dict:
     """Admin-only one-click import of all real Jaipur cafés from OpenStreetMap Overpass API."""
@@ -227,7 +228,32 @@ def admin_import_osm_jaipur(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator authorization required.")
     enforce_rate_limit(request, user.id)
     sb = get_supabase_client()
-    result = import_osm_jaipur_cafes(sb, user.id)
+    preloaded = payload.get("elements") if isinstance(payload, dict) else None
+    result = import_osm_jaipur_cafes(sb, user.id, preloaded_elements=preloaded if isinstance(preloaded, list) else None)
+    invalidate_approved_cafes_cache()
+    return result
+
+
+@app.post("/api/v1/admin/import-csv-jaipur")
+async def admin_import_csv_jaipur(
+    request: Request,
+    file: UploadFile = File(...),
+    cafes_only: bool = Form(default=True),
+    user: AuthenticatedUser = Depends(require_authenticated_user),
+) -> dict:
+    """Admin-only import/enrichment of Jaipur cafés from a Zomato-style CSV file."""
+    if user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator authorization required.")
+    enforce_rate_limit(request, user.id)
+    raw_bytes = await file.read(5 * 1024 * 1024 + 1)
+    if len(raw_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="CSV file must be <= 5 MB.")
+    try:
+        csv_text = raw_bytes.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        csv_text = raw_bytes.decode("latin-1")
+    sb = get_supabase_client()
+    result = import_zomato_csv_jaipur_cafes(sb, user.id, csv_text, cafes_only=cafes_only)
     invalidate_approved_cafes_cache()
     return result
 
