@@ -186,10 +186,36 @@ export const adminService = {
     if (!env.isBackendConfigured) {
       throw new Error('FastAPI backend URL (VITE_API_BASE_URL) is not configured.');
     }
-    return apiRequest<{ found_in_osm: number; imported_new: number }>(
-      '/api/v1/admin/import-osm-jaipur',
-      { method: 'POST', timeoutMs: 45000 }
-    );
+    try {
+      return await apiRequest<{ found_in_osm: number; imported_new: number }>(
+        '/api/v1/admin/import-osm-jaipur',
+        { method: 'POST', timeoutMs: 45000 }
+      );
+    } catch (err) {
+      const apiErr = err as { status?: number };
+      if (apiErr?.status !== 502) throw err;
+
+      // Fallback: fetch Overpass from the admin's browser IP if cloud IP was blocked
+      const overpassQuery =
+        '[out:json][timeout:20];(node["amenity"="cafe"](26.5,75.4,27.3,76.2);way["amenity"="cafe"](26.5,75.4,27.3,76.2);node["shop"~"^(coffee|tea|bakery)$"](26.5,75.4,27.3,76.2);way["shop"~"^(coffee|tea|bakery)$"](26.5,75.4,27.3,76.2);node["cuisine"~"coffee|cafe|tea",i](26.5,75.4,27.3,76.2);way["cuisine"~"coffee|cafe|tea",i](26.5,75.4,27.3,76.2););out center tags;';
+      const osmResp = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `data=${encodeURIComponent(overpassQuery)}`,
+      });
+      if (!osmResp.ok) {
+        throw new Error(`OpenStreetMap Overpass failed (${osmResp.status}).`);
+      }
+      const osmJson = (await osmResp.json()) as { elements?: unknown[] };
+      return apiRequest<{ found_in_osm: number; imported_new: number }>(
+        '/api/v1/admin/import-osm-jaipur',
+        {
+          method: 'POST',
+          body: { elements: osmJson.elements ?? [] },
+          timeoutMs: 45000,
+        }
+      );
+    }
   },
 
   // -------------------------------------------------------------------------
