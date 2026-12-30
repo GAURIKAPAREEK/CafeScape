@@ -357,6 +357,16 @@ _CSV_AREA_COORDS: dict[str, tuple[float, float]] = {
     "tonk phatak": (26.8785, 75.7965),
     "agra road": (26.9025, 75.8645),
     "achrol": (27.1365, 75.9555),
+    "ajmer road": (26.8905, 75.7355),
+    "gopalpura bypass": (26.8685, 75.7875),
+    "jln marg": (26.8795, 75.8145),
+    "jhotwara / kalwar road": (26.9455, 75.7445),
+    "mi road / sindhi camp": (26.9185, 75.8065),
+    "murlipura / sikar road": (26.9765, 75.7685),
+    "old city": (26.9239, 75.8267),
+    "pratap nagar / sitapura": (26.7985, 75.8305),
+    "shyam nagar / sodala": (26.8935, 75.7695),
+    "sirsi road": (26.9185, 75.7245),
 }
 
 _CAFE_KEYWORD_RE = re.compile(
@@ -375,6 +385,19 @@ def _coords_for_area(area: str, name: str) -> tuple[str, float, float]:
     return locality, round(base_lat + lat_off, 5), round(base_lng + lng_off, 5)
 
 
+def _parse_csv_price(cost_raw: str, price_level_raw: str) -> int:
+    """Parse '₹500–1,000', '₹2,000+', '₹700 for two', or '₹₹' price level into an INR integer."""
+    nums = [int(n.replace(",", "")) for n in re.findall(r"\d[\d,]*", cost_raw or "")]
+    if len(nums) >= 2:
+        val = (nums[0] + nums[1]) // 2
+    elif len(nums) == 1:
+        val = nums[0] + 200 if "+" in (cost_raw or "") else nums[0]
+    else:
+        rupees = (price_level_raw or "").count("₹")
+        val = {1: 350, 2: 750, 3: 1400, 4: 2200}.get(rupees, 650)
+    return max(100, min(15000, val))
+
+
 def import_zomato_csv_jaipur_cafes(
     sb: Client,
     owner_id: str,
@@ -382,19 +405,30 @@ def import_zomato_csv_jaipur_cafes(
     cafes_only: bool = True,
 ) -> dict:
     """
-    Import Jaipur cafés from a Zomato-style CSV (name, area, rating, price_range, cuisine, link).
-    Updates rating_avg and price_for_two_inr on matching existing cafés, and inserts new ones.
+    Import Jaipur cafés from either:
+    - Curated CSV: Name, Area, Rating, Price level, Cost for 2 (estimate), Cuisine / speciality, Official website, Reviews
+    - Zomato CSV: name, area, rating, price_range, cuisine, link
+    Updates rating_avg, price_for_two_inr, review_count, and website_url on matching cafés, and inserts new ones.
     """
     reader = csv.DictReader(io.StringIO(csv_text))
     if not reader.fieldnames:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="CSV file is empty or missing headers.")
 
+    lower_fields = {f.strip().lower() for f in reader.fieldnames if f}
+    is_curated_cafe_csv = (
+        "cost for 2 (estimate)" in lower_fields or "cuisine / speciality" in lower_fields
+    )
+
+    def _norm_name(s: str) -> str:
+        s_clean = s.lower().replace("é", "e").replace("&", "and")
+        return re.sub(r"[^a-z0-9]+", " ", s_clean).strip()
+
     existing_res = sb.table("cafes").select("id, name, locality, slug").execute()
     existing_map: dict[tuple[str, str], str] = {}
     existing_names: dict[str, str] = {}
     for row in existing_res.data or []:
-        n = str(row.get("name") or "").strip().lower()
-        loc = str(row.get("locality") or "").strip().lower()
+        n = _norm_name(str(row.get("name") or ""))
+        loc = _norm_name(str(row.get("locality") or ""))
         cid = str(row.get("id") or "")
         if n and cid:
             existing_map[(n, loc)] = cid
@@ -405,58 +439,76 @@ def import_zomato_csv_jaipur_cafes(
     skipped_non_cafe = 0
     seen_csv: set[tuple[str, str]] = set()
 
-    for raw in reader:
-        name = str(raw.get("name") or "").strip()
+    for raw_row in reader:
+        raw = {str(k).strip().lower(): (v or "").strip() for k, v in raw_row.items() if k}
+        name = raw.get("name", "")
         if len(name) < 2 or len(name) > 160:
             continue
-        area = str(raw.get("area") or "").strip()
-        cuisine_raw = str(raw.get("cuisine") or "").strip()
+        area = raw.get("area", "")
+        cuisine_raw = raw.get("cuisine / speciality") or raw.get("cuisine") or ""
 
-        if cafes_only and not (_CAFE_KEYWORD_RE.search(name) or _CAFE_KEYWORD_RE.search(cuisine_raw)):
+        if cafes_only and not is_curated_cafe_csv and not (
+            _CAFE_KEYWORD_RE.search(name) or _CAFE_KEYWORD_RE.search(cuisine_raw)
+        ):
             skipped_non_cafe += 1
             continue
 
         locality, lat, lng = _coords_for_area(area, name)
-        key = (name.lower(), locality.lower())
+        norm_n = _norm_name(name)
+        norm_loc = _norm_name(locality)
+        key = (norm_n, norm_loc)
         if key in seen_csv:
             continue
         seen_csv.add(key)
 
         rating_val = 0.0
         try:
-            parsed_r = float(str(raw.get("rating") or "").strip())
+            parsed_r = float(raw.get("rating", ""))
             if 0.0 < parsed_r <= 5.0:
                 rating_val = round(parsed_r, 1)
         except ValueError:
             pass
 
-        price_digits = re.sub(r"[^\d]", "", str(raw.get("price_range") or ""))
-        price_val = int(price_digits) if price_digits else 600
-        price_val = max(100, min(15000, price_val))
+        cost_raw = raw.get("cost for 2 (estimate)") or raw.get("price_range") or ""
+        price_level_raw = raw.get("price level") or ""
+        price_val = _parse_csv_price(cost_raw, price_level_raw)
 
-        match_id = existing_map.get(key) or existing_names.get(name.lower())
+        reviews_digits = re.sub(r"[^\d]", "", raw.get("reviews", ""))
+        review_count = int(reviews_digits) if reviews_digits else 0
+
+        raw_web = raw.get("official website", "")
+        website_url = raw_web if _URL_RE.match(raw_web) else None
+
+        match_id = existing_map.get(key) or existing_names.get(norm_n)
         if match_id:
             patch: dict = {"price_for_two_inr": price_val}
             if rating_val > 0:
                 patch["rating_avg"] = rating_val
+            if review_count > 0:
+                patch["review_count"] = review_count
+            if website_url:
+                patch["website_url"] = website_url
             sb.table("cafes").update(patch).eq("id", match_id).execute()
             updated_existing += 1
             continue
 
         cleaned_cuisines = re.sub(r"^\[|\]$|^'|'$", "", cuisine_raw).replace("'", "").strip()
-        cuisine_list = [c.strip() for c in cleaned_cuisines.split(",") if c.strip()]
+        cuisine_list = [c.strip() for c in re.split(r"[,:]", cleaned_cuisines) if c.strip()]
         categories = ["Specialty Coffee"]
         low_c = cleaned_cuisines.lower()
-        if "bakery" in low_c or "patisserie" in low_c:
+        if "bakery" in low_c or "patisserie" in low_c or "waffle" in low_c:
             categories = ["Bakery & Pastries"]
         elif "tea" in low_c or "chai" in low_c:
             categories = ["Chai & Tea"]
-        if "cafe" in low_c and "Aesthetic Cafés" not in categories:
-            categories.append("Aesthetic Cafés")
+        if any(w in low_c for w in ("rooftop", "aesthetic", "garden", "courtyard", "candlelight", "cafe", "café")):
+            if "Aesthetic Cafés" not in categories:
+                categories.append("Aesthetic Cafés")
+        if "coworking" in low_c and "Work Friendly" not in categories:
+            categories.append("Work Friendly")
 
         desc = (
-            f"{', '.join(cuisine_list[:5])} in {locality}, Jaipur."
-            if cuisine_list
+            f"{cleaned_cuisines} in {locality}, Jaipur."
+            if cleaned_cuisines
             else f"Popular café in {locality}, Jaipur."
         )
         slug_suffix = hashlib.md5(f"{name}:{locality}".encode("utf-8")).hexdigest()[:5]
@@ -471,8 +523,10 @@ def import_zomato_csv_jaipur_cafes(
                 "address": f"{locality}, Jaipur, Rajasthan",
                 "latitude": lat,
                 "longitude": lng,
+                "website_url": website_url,
                 "price_for_two_inr": price_val,
                 "rating_avg": rating_val,
+                "review_count": review_count,
                 "categories": categories,
                 "verification_status": "approved",
             }
