@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import logging
 import re
 import httpx
 from fastapi import HTTPException, status
 from supabase import Client
+
+logger = logging.getLogger("cafescape.ai.osm")
 
 JAIPUR_LOCALITY_CENTERS = [
     ("C-Scheme", 26.9061, 75.8022),
@@ -56,40 +59,56 @@ def _slugify(name: str, suffix: str) -> str:
     return f"{cleaned or 'jaipur-cafe'}-{suffix}"
 
 
-def import_osm_jaipur_cafes(sb: Client, owner_id: str) -> dict:
+def import_osm_jaipur_cafes(
+    sb: Client,
+    owner_id: str,
+    preloaded_elements: list[dict] | None = None,
+) -> dict:
     """
     Fetch all Jaipur cafés (26.5..27.3 N, 75.4..76.2 E) from OpenStreetMap Overpass API
-    (with fast fallback mirrors) and insert them into public.cafes as approved listings.
+    (with proper User-Agent + fallback mirrors, or preloaded_elements from admin browser)
+    and insert them into public.cafes as approved listings.
     """
-    overpass_query = """
-    [out:json][timeout:15];
-    (
-      node["amenity"="cafe"](26.5,75.4,27.3,76.2);
-      way["amenity"="cafe"](26.5,75.4,27.3,76.2);
-    );
-    out center tags;
-    """
-    mirrors = (
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
-        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    )
-    elements: list[dict] = []
-    last_err: Exception | None = None
-    for mirror in mirrors:
-        try:
-            resp = httpx.post(mirror, data={"data": overpass_query}, timeout=15.0)
-            resp.raise_for_status()
-            elements = resp.json().get("elements") or []
-            break
-        except Exception as exc:
-            last_err = exc
-            continue
-    else:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"OpenStreetMap Overpass mirrors timed out ({type(last_err).__name__ if last_err else 'Error'}). Try again in a moment.",
+    elements: list[dict] = preloaded_elements or []
+
+    if not elements:
+        overpass_query = """
+        [out:json][timeout:15];
+        (
+          node["amenity"="cafe"](26.5,75.4,27.3,76.2);
+          way["amenity"="cafe"](26.5,75.4,27.3,76.2);
+          node["shop"~"^(coffee|tea|bakery)$"](26.5,75.4,27.3,76.2);
+          way["shop"~"^(coffee|tea|bakery)$"](26.5,75.4,27.3,76.2);
+          node["cuisine"~"coffee|cafe|tea",i](26.5,75.4,27.3,76.2);
+          way["cuisine"~"coffee|cafe|tea",i](26.5,75.4,27.3,76.2);
+        );
+        out center tags;
+        """
+        headers = {
+            "User-Agent": "CafeScapeJaipur/1.0 (+https://cafe-scape.vercel.app)",
+            "Accept": "application/json",
+        }
+        mirrors = (
+            "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
         )
+        last_err: Exception | None = None
+        for mirror in mirrors:
+            try:
+                resp = httpx.post(mirror, data={"data": overpass_query}, headers=headers, timeout=15.0)
+                resp.raise_for_status()
+                elements = resp.json().get("elements") or []
+                break
+            except Exception as exc:
+                logger.warning("Overpass mirror %s failed (%s: %s)", mirror, type(exc).__name__, exc)
+                last_err = exc
+                continue
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"OpenStreetMap Overpass mirrors unavailable ({type(last_err).__name__ if last_err else 'Error'}).",
+            )
 
     rows: list[dict] = []
     seen: set[tuple[str, float, float]] = set()
