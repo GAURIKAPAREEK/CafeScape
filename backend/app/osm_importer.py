@@ -59,28 +59,36 @@ def _slugify(name: str, suffix: str) -> str:
 def import_osm_jaipur_cafes(sb: Client, owner_id: str) -> dict:
     """
     Fetch all Jaipur cafés (26.5..27.3 N, 75.4..76.2 E) from OpenStreetMap Overpass API
-    and insert them into public.cafes as approved listings with cover photos.
+    (with fast fallback mirrors) and insert them into public.cafes as approved listings.
     """
     overpass_query = """
-    [out:json][timeout:30];
+    [out:json][timeout:15];
     (
       node["amenity"="cafe"](26.5,75.4,27.3,76.2);
       way["amenity"="cafe"](26.5,75.4,27.3,76.2);
     );
     out center tags;
     """
-    try:
-        resp = httpx.post(
-            "https://overpass-api.de/api/interpreter",
-            data={"data": overpass_query},
-            timeout=35.0,
-        )
-        resp.raise_for_status()
-        elements = resp.json().get("elements") or []
-    except Exception as exc:
+    mirrors = (
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    )
+    elements: list[dict] = []
+    last_err: Exception | None = None
+    for mirror in mirrors:
+        try:
+            resp = httpx.post(mirror, data={"data": overpass_query}, timeout=15.0)
+            resp.raise_for_status()
+            elements = resp.json().get("elements") or []
+            break
+        except Exception as exc:
+            last_err = exc
+            continue
+    else:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Could not fetch Jaipur cafés from OpenStreetMap ({type(exc).__name__}).",
+            detail=f"OpenStreetMap Overpass mirrors timed out ({type(last_err).__name__ if last_err else 'Error'}). Try again in a moment.",
         )
 
     rows: list[dict] = []
@@ -157,8 +165,8 @@ def import_osm_jaipur_cafes(sb: Client, owner_id: str) -> dict:
         )
 
     imported = 0
-    for i in range(0, len(rows), 40):
-        batch = rows[i : i + 40]
+    for i in range(0, len(rows), 100):
+        batch = rows[i : i + 100]
         payload = [{k: v for k, v in r.items() if k != "_has_wifi"} for r in batch]
         res = (
             sb.table("cafes")
