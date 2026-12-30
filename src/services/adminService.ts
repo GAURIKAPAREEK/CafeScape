@@ -218,6 +218,41 @@ export const adminService = {
     }
   },
 
+  async importCsvJaipurCafes(
+    file: File,
+    cafesOnly = true
+  ): Promise<{ imported_new: number; updated_existing: number; skipped_non_cafe: number }> {
+    if (!env.isBackendConfigured) {
+      throw new Error('FastAPI backend URL (VITE_API_BASE_URL) is not configured.');
+    }
+    const token = supabase
+      ? (await supabase.auth.getSession()).data.session?.access_token ?? null
+      : null;
+    const form = new FormData();
+    form.append('file', file);
+    form.append('cafes_only', cafesOnly ? 'true' : 'false');
+
+    const resp = await fetch(`${env.apiBaseUrl}/api/v1/admin/import-csv-jaipur`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      body: form,
+    });
+    const json = (await resp.json().catch(() => ({}))) as {
+      detail?: string;
+      imported_new?: number;
+      updated_existing?: number;
+      skipped_non_cafe?: number;
+    };
+    if (!resp.ok) {
+      throw new Error(json.detail || `CSV import failed (${resp.status}).`);
+    }
+    return {
+      imported_new: Number(json.imported_new ?? 0),
+      updated_existing: Number(json.updated_existing ?? 0),
+      skipped_non_cafe: Number(json.skipped_non_cafe ?? 0),
+    };
+  },
+
   // -------------------------------------------------------------------------
   // 1. Platform Overview & Real Analytics
   // -------------------------------------------------------------------------
