@@ -22,6 +22,7 @@ import {
   type ReviewIntelligenceResult,
 } from '@/services/aiService';
 import type { AsyncViewStatus, CafeDetailBundle, CafeReview } from '@/types';
+
 import { formatDateShort, formatINR } from '@/utils/format';
 import { buildDirectionsUrls, isVerifiedCafe } from '@/utils/geo';
 
@@ -121,7 +122,7 @@ export function CafeDetailsPage() {
         void aiService
           .getReviewIntelligence(prev.cafe.id, updatedReviews)
           .then((intel) => setReviewIntel(intel))
-          .catch(() => {});
+          .catch(() => { });
         const avg =
           updatedReviews.length > 0
             ? updatedReviews.reduce((sum, r) => sum + r.rating, 0) / updatedReviews.length
@@ -200,11 +201,10 @@ export function CafeDetailsPage() {
                         type="button"
                         onClick={() => setActivePhotoIndex(idx)}
                         aria-label={`Show photo ${idx + 1}: ${photo.caption}`}
-                        className={`aspect-[4/3] rounded-[12px] overflow-hidden border cursor-pointer transition-all ${
-                          idx === activePhotoIndex
-                            ? 'border-deep-espresso ring-2 ring-deep-espresso/25'
-                            : 'border-outline-soft opacity-80 hover:opacity-100'
-                        }`}
+                        className={`aspect-[4/3] rounded-[12px] overflow-hidden border cursor-pointer transition-all ${idx === activePhotoIndex
+                          ? 'border-deep-espresso ring-2 ring-deep-espresso/25'
+                          : 'border-outline-soft opacity-80 hover:opacity-100'
+                          }`}
                       >
                         <SafeImage src={photo.url} alt={photo.caption} className="w-full h-full object-cover" />
                       </button>
@@ -519,9 +519,8 @@ export function CafeDetailsPage() {
                           className="p-1 cursor-pointer"
                         >
                           <Star
-                            className={`h-5 w-5 ${
-                              star <= rating ? 'fill-deep-espresso text-deep-espresso' : 'text-outline-soft'
-                            }`}
+                            className={`h-5 w-5 ${star <= rating ? 'fill-deep-espresso text-deep-espresso' : 'text-outline-soft'
+                              }`}
                             aria-hidden="true"
                           />
                         </button>
