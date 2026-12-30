@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import csv
+import hashlib
+import io
 import logging
 import re
 import httpx
@@ -307,3 +310,196 @@ def import_osm_jaipur_cafes(
                 ).execute()
 
     return {"found_in_osm": len(rows), "imported_new": imported}
+
+
+_CSV_AREA_COORDS: dict[str, tuple[float, float]] = {
+    "c scheme": (26.9061, 75.8022),
+    "c-scheme": (26.9061, 75.8022),
+    "mi road": (26.9163, 75.8124),
+    "malviya nagar": (26.8549, 75.8147),
+    "vaishali nagar": (26.9114, 75.7445),
+    "mansarovar": (26.8588, 75.7642),
+    "raja park": (26.8975, 75.8295),
+    "bani park": (26.9255, 75.7924),
+    "civil lines": (26.9069, 75.7834),
+    "tonk road": (26.8682, 75.7968),
+    "jagatpura": (26.8275, 75.8624),
+    "amer": (26.9855, 75.8513),
+    "amer road": (26.9535, 75.8442),
+    "gopalbari": (26.9175, 75.7945),
+    "gopalpura": (26.8685, 75.7875),
+    "durgapura": (26.8515, 75.7955),
+    "bais godam": (26.9012, 75.7895),
+    "sodala": (26.8965, 75.7745),
+    "shyam nagar": (26.8905, 75.7645),
+    "lal kothi": (26.8855, 75.8055),
+    "adarsh nagar": (26.8965, 75.8345),
+    "pink city": (26.9239, 75.8267),
+    "johari bazaar": (26.9195, 75.8268),
+    "bapu nagar": (26.8785, 75.8035),
+    "shastri nagar": (26.9425, 75.7985),
+    "vidhyadhar nagar": (26.9615, 75.7785),
+    "chitrakoot": (26.9045, 75.7365),
+    "pratap nagar": (26.8035, 75.8235),
+    "sitapur": (26.7745, 75.8455),
+    "kukas": (27.0395, 75.8935),
+    "ajmer highway": (26.8855, 75.7125),
+    "dcm": (26.8925, 75.7445),
+    "gandhinagar jaipur": (26.8795, 75.8145),
+    "narayan singh circle": (26.8965, 75.8145),
+    "sansar chandra road": (26.9205, 75.8065),
+    "sindhi camp": (26.9235, 75.7985),
+    "sanganer": (26.8195, 75.7885),
+    "jhotwara": (26.9455, 75.7445),
+    "sikar road": (26.9765, 75.7685),
+    "jawahar nagar": (26.8875, 75.8395),
+    "khatipura road": (26.9245, 75.7545),
+    "tonk phatak": (26.8785, 75.7965),
+    "agra road": (26.9025, 75.8645),
+    "achrol": (27.1365, 75.9555),
+}
+
+_CAFE_KEYWORD_RE = re.compile(
+    r"\b(cafe|café|coffee|tea|chai|bakery|patisserie|bistro|roaster|roasters|bubble tea|waffle|shake|kafe|caffe)\b",
+    re.IGNORECASE,
+)
+
+
+def _coords_for_area(area: str, name: str) -> tuple[str, float, float]:
+    clean_area = re.sub(r",?\s*jaipur\s*$", "", area or "", flags=re.IGNORECASE).strip()
+    locality = "C-Scheme" if clean_area.lower() == "c scheme" else (clean_area or "Jaipur")
+    base_lat, base_lng = _CSV_AREA_COORDS.get(clean_area.lower(), (26.9124, 75.7873))
+    digest = hashlib.md5(f"{name}:{locality}".encode("utf-8")).hexdigest()
+    lat_off = ((int(digest[:4], 16) / 65535.0) - 0.5) * 0.008
+    lng_off = ((int(digest[4:8], 16) / 65535.0) - 0.5) * 0.008
+    return locality, round(base_lat + lat_off, 5), round(base_lng + lng_off, 5)
+
+
+def import_zomato_csv_jaipur_cafes(
+    sb: Client,
+    owner_id: str,
+    csv_text: str,
+    cafes_only: bool = True,
+) -> dict:
+    """
+    Import Jaipur cafés from a Zomato-style CSV (name, area, rating, price_range, cuisine, link).
+    Updates rating_avg and price_for_two_inr on matching existing cafés, and inserts new ones.
+    """
+    reader = csv.DictReader(io.StringIO(csv_text))
+    if not reader.fieldnames:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="CSV file is empty or missing headers.")
+
+    existing_res = sb.table("cafes").select("id, name, locality, slug").execute()
+    existing_map: dict[tuple[str, str], str] = {}
+    existing_names: dict[str, str] = {}
+    for row in existing_res.data or []:
+        n = str(row.get("name") or "").strip().lower()
+        loc = str(row.get("locality") or "").strip().lower()
+        cid = str(row.get("id") or "")
+        if n and cid:
+            existing_map[(n, loc)] = cid
+            existing_names[n] = cid
+
+    to_insert: list[dict] = []
+    updated_existing = 0
+    skipped_non_cafe = 0
+    seen_csv: set[tuple[str, str]] = set()
+
+    for raw in reader:
+        name = str(raw.get("name") or "").strip()
+        if len(name) < 2 or len(name) > 160:
+            continue
+        area = str(raw.get("area") or "").strip()
+        cuisine_raw = str(raw.get("cuisine") or "").strip()
+
+        if cafes_only and not (_CAFE_KEYWORD_RE.search(name) or _CAFE_KEYWORD_RE.search(cuisine_raw)):
+            skipped_non_cafe += 1
+            continue
+
+        locality, lat, lng = _coords_for_area(area, name)
+        key = (name.lower(), locality.lower())
+        if key in seen_csv:
+            continue
+        seen_csv.add(key)
+
+        rating_val = 0.0
+        try:
+            parsed_r = float(str(raw.get("rating") or "").strip())
+            if 0.0 < parsed_r <= 5.0:
+                rating_val = round(parsed_r, 1)
+        except ValueError:
+            pass
+
+        price_digits = re.sub(r"[^\d]", "", str(raw.get("price_range") or ""))
+        price_val = int(price_digits) if price_digits else 600
+        price_val = max(100, min(15000, price_val))
+
+        match_id = existing_map.get(key) or existing_names.get(name.lower())
+        if match_id:
+            patch: dict = {"price_for_two_inr": price_val}
+            if rating_val > 0:
+                patch["rating_avg"] = rating_val
+            sb.table("cafes").update(patch).eq("id", match_id).execute()
+            updated_existing += 1
+            continue
+
+        cleaned_cuisines = re.sub(r"^\[|\]$|^'|'$", "", cuisine_raw).replace("'", "").strip()
+        cuisine_list = [c.strip() for c in cleaned_cuisines.split(",") if c.strip()]
+        categories = ["Specialty Coffee"]
+        low_c = cleaned_cuisines.lower()
+        if "bakery" in low_c or "patisserie" in low_c:
+            categories = ["Bakery & Pastries"]
+        elif "tea" in low_c or "chai" in low_c:
+            categories = ["Chai & Tea"]
+        if "cafe" in low_c and "Aesthetic Cafés" not in categories:
+            categories.append("Aesthetic Cafés")
+
+        desc = (
+            f"{', '.join(cuisine_list[:5])} in {locality}, Jaipur."
+            if cuisine_list
+            else f"Popular café in {locality}, Jaipur."
+        )
+        slug_suffix = hashlib.md5(f"{name}:{locality}".encode("utf-8")).hexdigest()[:5]
+
+        to_insert.append(
+            {
+                "owner_id": owner_id,
+                "slug": _slugify(name, slug_suffix),
+                "name": name,
+                "description": desc,
+                "locality": locality,
+                "address": f"{locality}, Jaipur, Rajasthan",
+                "latitude": lat,
+                "longitude": lng,
+                "price_for_two_inr": price_val,
+                "rating_avg": rating_val,
+                "categories": categories,
+                "verification_status": "approved",
+            }
+        )
+
+    imported_new = 0
+    for i in range(0, len(to_insert), 100):
+        batch = to_insert[i : i + 100]
+        res = sb.table("cafes").upsert(batch, on_conflict="slug", ignore_duplicates=True).execute()
+        inserted = res.data or []
+        imported_new += len(inserted)
+        if inserted:
+            photo_rows = [
+                {
+                    "cafe_id": c["id"],
+                    "storage_path": f"seed/csv-{c['slug']}.png",
+                    "public_url": COVER_IMAGES[(i + idx) % len(COVER_IMAGES)],
+                    "caption": f"{c['name']} — {c['locality']}",
+                    "photo_group": "Interior",
+                    "is_cover": True,
+                }
+                for idx, c in enumerate(inserted)
+            ]
+            sb.table("cafe_photos").insert(photo_rows).execute()
+
+    return {
+        "imported_new": imported_new,
+        "updated_existing": updated_existing,
+        "skipped_non_cafe": skipped_non_cafe,
+    }
